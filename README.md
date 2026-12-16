@@ -29,7 +29,7 @@ Vier Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   Kalender-Erinnerung als .ics) und „Zeichnet sich ab“ (klare Trends, grobes
   Jahr). Beides nur aus Quellen; die Quellen stehen darunter.
 - **Vermutungen:** „Vermutungen“ (was der Bordcomputer für wahrscheinlich
-  hält, mit Prozent-Balken) und „Was wäre wenn“ (mutige Gedankenspiele bis
+  hält, mit blinkendem Prozent-Balken) und „Was wäre wenn“ (mutige Gedankenspiele bis
   ca. 75 Jahre voraus). Zu jeder Karte „Glaub ich“ oder „Niemals“ (nochmal
   tippen nimmt es zurück); oben steht, wie viele Ja und Niemals du hast.
   Jeder Tipp hat Ton und kleine Animation: „Glaub ich“ steigt hell an, der

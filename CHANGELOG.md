@@ -9,7 +9,8 @@
   „Niemals“ brummt abwärts, der Knopf schüttelt sich, die Karte flackert rot.
   Zurücknehmen gibt einen leisen Ton, das Umschalten zwischen den beiden Arten
   ein kurzes Klicken mit einblendender Liste. Der Schalter in der Maschine
-  heißt jetzt „Sound an/aus“ und gilt für alle Töne.
+  heißt jetzt „Sound an/aus“ und gilt für alle Töne. Der Prozent-Balken des
+  Bordcomputers blinkt jetzt wie eine Neonröhre.
 
 - **2026-12-16 – Zeitsprung mit Sound und Zeittunnel (PR #2).** Nach dem
   Tipp auf „Sprung nach …“ läuft jetzt ein Zeittunnel über den ganzen

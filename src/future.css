@@ -368,3 +368,13 @@
   .bf-pick-label.is-pop, .bf-pick-label.is-shake, .bf-stage-in { animation: none !important; }
   .bf-pick-fx, .bf-card-fx { display: none; }
 }
+
+/* odds bar blinks like a neon tube (Marco, 2026-12-16) */
+.bf-odds-fill { animation: bf-odds-blink 1.6s ease-in-out infinite; }
+.bf-odds-fill.is-guess { --c: var(--bf-pink); }
+.bf-odds-fill.is-whatif { --c: var(--bf-violet); }
+@keyframes bf-odds-blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--c, var(--bf-pink)); }
+  50% { opacity: 0.35; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bf-odds-fill { animation: none; } }
