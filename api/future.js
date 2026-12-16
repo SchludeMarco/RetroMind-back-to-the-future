@@ -23,53 +23,20 @@
 
 import { GoogleGenAI } from "@google/genai";
 import { headlines, launches, wikipedia } from "./_sources.js";
+import { generate, isQuota, parseJson } from "./_ai.js";
 
-// The "-latest" alias follows Google's current model; on a 404 or a used-up
-// quota (429) the next name is tried. (The 2.5 models are closed to new keys.)
-const MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"];
-
-const isQuota = (err) => err?.status === 429 || /\b429\b|RESOURCE_EXHAUSTED/.test(String(err?.message || err));
-// "This model is currently experiencing high demand" (503): another model may have room.
-const isBusy = (err) => err?.status === 503 || /\b503\b|UNAVAILABLE|high demand|overloaded/i.test(String(err?.message || err));
-// A model that does not answer in time is treated like a busy one (Marco, 2026-12-15:
-// "Zeichnet sich ab" kept loading). The whole AI part gets AI_BUDGET_MS, one model at
-// most MODEL_MS, so the page always gets an answer, at worst the plain headlines.
-const isTimeout = (err) => err?.name === "AbortError" || err?.name === "TimeoutError" || /aborted|timed? ?out/i.test(String(err?.message || err));
 // Back to the Future asks for more and longer entries than Horizon did, so the
 // first model gets more time (2026-12-16: it took over 20 s and was cut off).
+// The whole AI part gets AI_BUDGET_MS, one model at most MODEL_MS, so the page
+// always gets an answer, at worst the plain headlines.
 const AI_BUDGET_MS = 48000;
 const MODEL_MS = 40000;
-const isMissingModel = (err) => err?.status === 404 || /\b404\b|NOT_FOUND|no longer available/i.test(String(err?.message || err));
 
 /** The last good answer per language, for as long as this instance lives. */
 const lastGood = new Map();
 const SHARE = "public, max-age=0, must-revalidate";
 const CDN_SHARE = "max-age=21600, stale-while-revalidate=86400";
 const CDN_SHORT = "max-age=1800, stale-while-revalidate=3600";
-
-async function generate(ai, params) {
-  let last;
-  let quota = null;
-  const until = Date.now() + AI_BUDGET_MS;
-  for (const model of MODELS) {
-    const left = until - Date.now();
-    if (left < 3000) break;
-    try {
-      const abortSignal = AbortSignal.timeout(Math.min(MODEL_MS, left));
-      return await ai.models.generateContent({ ...params, model, config: { ...params.config, abortSignal } });
-    } catch (err) {
-      last = err;
-      if (isTimeout(err)) console.warn("gemini model too slow, trying next:", model);
-      else if (isMissingModel(err)) console.warn("gemini model unavailable, trying next:", model);
-      else if (isBusy(err)) console.warn("gemini model busy, trying next:", model);
-      else if (isQuota(err)) {
-        quota = err;
-        console.warn("gemini quota used up, trying next:", model);
-      } else throw err;
-    }
-  }
-  throw quota || last || new Error("ai_timeout");
-}
 
 const clip = (v, n) => String(v ?? "").slice(0, n);
 const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ""));
@@ -179,7 +146,10 @@ function shape(data, sources, today) {
     .filter((i) => i?.title && STAGES.includes(i.stage))
     .filter((i) => i.stage === "whatif" || i.stage === "guess" || cite(i))
     .filter((i) => i.stage !== "fixed" || (isDate(i.date) && i.date > today))
-    .map((i) => ({ ...item(i, thisYear), stage: i.stage }))
+    .map((i) => {
+      const s = i.stage === "fixed" || i.stage === "trend" ? byN.get(Number(i.src)) : null;
+      return { ...item(i, thisYear), stage: i.stage, ...(s?.link ? { link: s.link } : {}) };
+    })
     .sort((a, b) => a.year - b.year || (a.date || "").localeCompare(b.date || ""))
     .slice(0, 24);
   const linked = sources.filter((s) => used.has(s.n));
@@ -200,6 +170,7 @@ function basic(sources, de, today) {
     topic: s.topic,
     title: clip(s.title, 90),
     note: de ? "Geplanter Raketenstart (Termine können sich verschieben)." : "Planned rocket launch (dates can slip).",
+    link: s.link,
   }));
   return { upcoming, sources: launches.map((s) => ({ uri: s.link, title: s.title })), basic: true };
 }
@@ -223,14 +194,8 @@ export default async function handler(req, res) {
   if (apiKey && sources.length) {
     try {
       const ai = new GoogleGenAI({ apiKey });
-      const r = await generate(ai, { contents: prompt(de, today, sources), config: { responseMimeType: "application/json" } });
-      const text = r.text || "";
-      let data = {};
-      try {
-        data = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
-      } catch {
-        data = {};
-      }
+      const r = await generate(ai, { contents: prompt(de, today, sources), config: { responseMimeType: "application/json" } }, { budget: AI_BUDGET_MS, perModel: MODEL_MS });
+      const data = parseJson(r.text);
       const out = { today, ...shape(data, sources, today) };
       if (out.upcoming.length >= 3) {
         lastGood.set(lang, out);

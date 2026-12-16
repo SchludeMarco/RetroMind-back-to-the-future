@@ -19,6 +19,8 @@ export interface FeedEntry {
   stage: Stage;
   /** For guesses and what-ifs: the AI's estimated likelihood in percent. */
   odds?: number;
+  /** For confirmed dates and trends: the article or page it comes from. */
+  link?: string;
 }
 
 export interface Feed {
@@ -39,6 +41,8 @@ export interface Capsule {
   result?: 'hit' | 'miss';
   /** The title of the look-ahead entry it came from, if any. */
   source?: string;
+  /** That entry as it was, so its details can still be opened later. */
+  entry?: FeedEntry;
 }
 
 const FEED_KEY = `bttf.feed.v2.${LANG}`;
@@ -48,6 +52,7 @@ const FRESH_FOR = 6 * 60 * 60 * 1000;
 const SEEN_KEY = 'bttf.seen';
 const INTRO_KEY = 'bttf.intro';
 const HINTS_KEY = 'bttf.hints';
+const DETAIL_KEY = `bttf.detail.v1.${LANG}`;
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -144,7 +149,7 @@ function useStored<T>(key: string, fallback: T) {
 export function useCapsules() {
   const [capsules, update] = useStored<Capsule[]>(CAPSULES_KEY, []);
   const add = useCallback(
-    (text: string, opensAt: string, source?: string) =>
+    (text: string, opensAt: string, source?: string, entry?: FeedEntry) =>
       update((list) =>
         source && list.some((c) => c.source === source)
           ? list
@@ -155,6 +160,7 @@ export function useCapsules() {
                 createdAt: isoDay(),
                 opensAt,
                 ...(source ? { source } : {}),
+                ...(entry ? { entry } : {}),
               },
               ...list,
             ]
@@ -270,4 +276,64 @@ export function useSeen() {
     });
   }, []);
   return { seen, markSeen };
+}
+
+/** What a detail is about: a look-ahead entry (by its stage) or your own prediction. */
+export type DetailKind = Stage | 'own';
+
+export interface Detail {
+  intro: string;
+  sections: { head: string; text: string }[];
+}
+
+/**
+ * The details behind one entry (api/detail.js), asked for when it is opened
+ * and kept in this browser, so opening it again is instant.
+ */
+export function useDetail(kind: DetailKind, e: FeedEntry) {
+  const key = `${kind}|${e.title}`;
+  const [detail, setDetail] = useState<Detail | null>(() => read<Record<string, Detail>>(DETAIL_KEY, {})[key] ?? null);
+  const [loading, setLoading] = useState(!detail);
+  const [error, setError] = useState('');
+  const [tries, setTries] = useState(0);
+
+  useEffect(() => {
+    if (detail) return;
+    let live = true;
+    setLoading(true);
+    setError('');
+    const q = new URLSearchParams({ lang: LANG, kind, title: e.title, note: e.note || '', when: e.when || '', topic: e.topic || '' });
+    if (typeof e.odds === 'number') q.set('odds', String(e.odds));
+    fetch(`/api/detail?${q}`, { headers: { ...guestHeaders() }, signal: AbortSignal.timeout(35000) })
+      .then(async (res) => {
+        if (res.status === 401 && EMBEDDED) tellRetroMind({ type: 'rm-tt:expired' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.sections?.length) throw new Error(data?.error || String(res.status));
+        return data as Detail;
+      })
+      .then((d) => {
+        if (!live) return;
+        const all = read<Record<string, Detail>>(DETAIL_KEY, {});
+        // Keep the last 80 opened details.
+        const kept = Object.fromEntries([...Object.entries(all).filter(([k]) => k !== key), [key, d]].slice(-80));
+        write(DETAIL_KEY, kept);
+        setDetail(d);
+      })
+      .catch((err: Error) => {
+        if (!live) return;
+        setError(
+          err.message === 'quota'
+            ? tr('The on-board computer is busy right now. Try again in a moment.', 'Der Bordcomputer ist gerade ausgelastet. Versuch es gleich noch einmal.')
+            : tr('The details could not be loaded right now.', 'Die Details ließen sich gerade nicht laden.')
+        );
+      })
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+    // Asks again only for another entry or on "Try again".
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, tries]);
+
+  return { detail, loading, error, retry: () => setTries((t) => t + 1) };
 }
