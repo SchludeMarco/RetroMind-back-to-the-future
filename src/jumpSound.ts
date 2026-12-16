@@ -161,3 +161,52 @@ export function playJump(chargeS = 0.9, warpS = 1.25) {
     o.stop(ts + 1.6);
   });
 }
+
+/* ---------- small selection sounds ---------- */
+// Marco, 2026-12-16: "Wenn ich bei Vermutungen etwas auswähle, sollte auch ein
+// Ton ausgegeben werden und eine kleine Animation." Short synth blips in the
+// same neon style as the jump, behind the same sound switch:
+//   yes  a bright rising arpeggio with a sparkle
+//   no   a falling, buzzy double "bwomp"
+//   undo a soft falling blip (bet taken back)
+//   tab  a tiny tick (switching Guesses / What if)
+export type Pick = 'yes' | 'no' | 'undo' | 'tab';
+
+function tone(c: AudioContext, out: AudioNode, type: OscillatorType, f0: number, f1: number, t: number, dur: number, peak: number) {
+  const o = c.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = c.createGain();
+  env(g, t, peak, 0.005, dur * 0.25, dur * 0.75);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+
+export function playPick(kind: Pick) {
+  if (!soundOn()) return;
+  const c = audio();
+  if (!c) return;
+  if (c.state === 'suspended') void c.resume();
+  const t = c.currentTime + 0.01;
+  const out = c.createGain();
+  out.gain.value = 0.7;
+  out.connect(c.destination);
+
+  if (kind === 'yes') {
+    [659.3, 830.6, 987.8, 1318.5].forEach((f, i) => tone(c, out, i === 3 ? 'triangle' : 'square', f, f, t + i * 0.055, 0.16, i === 3 ? 0.16 : 0.07));
+    tone(c, out, 'sine', 2637, 2637, t + 0.22, 0.35, 0.04);
+  } else if (kind === 'no') {
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1400;
+    lp.connect(out);
+    tone(c, lp, 'sawtooth', 330, 220, t, 0.14, 0.18);
+    tone(c, lp, 'sawtooth', 220, 110, t + 0.13, 0.22, 0.2);
+  } else if (kind === 'undo') {
+    tone(c, out, 'triangle', 880, 440, t, 0.12, 0.08);
+  } else {
+    tone(c, out, 'square', 1760, 1760, t, 0.03, 0.035);
+  }
+}

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **2026-12-16 – Ton und Animation bei Vermutungen (PR #3).** Wer bei
+  „Vermutungen“ oder „Was wäre wenn“ tippt, hört und sieht es jetzt: „Glaub
+  ich“ klingt mit einem hellen, aufsteigenden Akkord, der Knopf hüpft, ein
+  grüner Lichtring und Funken springen heraus, die Karte leuchtet kurz auf.
+  „Niemals“ brummt abwärts, der Knopf schüttelt sich, die Karte flackert rot.
+  Zurücknehmen gibt einen leisen Ton, das Umschalten zwischen den beiden Arten
+  ein kurzes Klicken mit einblendender Liste. Der Schalter in der Maschine
+  heißt jetzt „Sound an/aus“ und gilt für alle Töne.
+
 - **2026-12-16 – Zeitsprung mit Sound und Zeittunnel (PR #2).** Nach dem
   Tipp auf „Sprung nach …“ läuft jetzt ein Zeittunnel über den ganzen
   Bildschirm: Lichtringe rasen auf dich zu, Funken fliegen, das Jahr zählt in

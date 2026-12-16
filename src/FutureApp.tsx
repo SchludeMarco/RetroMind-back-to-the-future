@@ -12,7 +12,7 @@ import '@fontsource/jetbrains-mono/latin-700.css';
 import './future.css';
 import { EMBEDDED, START_AREA, onRetroMind, tellRetroMind } from './embed';
 import { LANG, LOCALE, setLang, tr } from './i18n';
-import { playJump, setSoundOn, soundOn } from './jumpSound';
+import { playJump, playPick, setSoundOn, soundOn } from './jumpSound';
 import {
   daysUntil,
   downloadEventReminder,
@@ -223,8 +223,26 @@ const FutureCard: React.FC<{
   remind: (e: FeedEntry) => void;
 }> = ({ e, fresh, kept, bet, onBet, toCapsule, remind }) => {
   const speculative = e.stage === 'guess' || e.stage === 'whatif';
+  // Tone and a small burst when you place a bet (tap again takes it back, quietly).
+  const [fx, setFx] = useState<{ kind: Bet; n: number } | null>(null);
+  const pick = (b: Bet) => {
+    if (!onBet) return;
+    const undo = bet === b;
+    playPick(undo ? 'undo' : b);
+    setFx(undo ? null : { kind: b, n: Date.now() });
+    onBet(b);
+  };
+  const burst = (b: Bet) =>
+    fx?.kind === b && (
+      <span key={fx.n} className={`bf-pick-fx is-${b}`} aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <i key={i} style={{ '--a': `${i * 45 + 22}deg` } as React.CSSProperties} />
+        ))}
+      </span>
+    );
   return (
     <article className={`bf-card bf-future is-${e.stage}`}>
+      {fx && <span key={fx.n} className={`bf-card-fx is-${fx.kind}`} aria-hidden="true" />}
       <div className="bf-card-top">
         <span className="bf-card-left">
           <span className={`bf-mono bf-when is-${e.stage}`}>{e.date && e.stage === 'fixed' ? fmtDay(e.date) : e.when || e.year}</span>
@@ -251,13 +269,19 @@ const FutureCard: React.FC<{
         )}
         {speculative && onBet && (
           <>
-            <button type="button" aria-pressed={bet === 'yes'} className={`bf-btn ${bet === 'yes' ? 'is-yes' : ''}`} onClick={() => onBet('yes')}>
-              <Icon d={icons.thumb} size={16} />
-              {tr('I believe it', 'Glaub ich')}
+            <button type="button" aria-pressed={bet === 'yes'} className={`bf-btn bf-pick ${bet === 'yes' ? 'is-yes' : ''}`} onClick={() => pick('yes')}>
+              <span key={fx?.kind === 'yes' ? fx.n : 0} className={`bf-pick-label ${fx?.kind === 'yes' ? 'is-pop' : ''}`}>
+                <Icon d={icons.thumb} size={16} />
+                {tr('I believe it', 'Glaub ich')}
+              </span>
+              {burst('yes')}
             </button>
-            <button type="button" aria-pressed={bet === 'no'} className={`bf-btn ${bet === 'no' ? 'is-no' : ''}`} onClick={() => onBet('no')}>
-              <Icon d={icons.nope} size={16} />
-              {tr('Never', 'Niemals')}
+            <button type="button" aria-pressed={bet === 'no'} className={`bf-btn bf-pick ${bet === 'no' ? 'is-no' : ''}`} onClick={() => pick('no')}>
+              <span key={fx?.kind === 'no' ? fx.n : 0} className={`bf-pick-label ${fx?.kind === 'no' ? 'is-shake' : ''}`}>
+                <Icon d={icons.nope} size={16} />
+                {tr('Never', 'Niemals')}
+              </span>
+              {burst('no')}
             </button>
           </>
         )}
@@ -464,7 +488,7 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
             setSound(!sound);
           }}
         >
-          {sound ? tr('🔊 Jump sound on', '🔊 Sprung-Sound an') : tr('🔇 Jump sound off', '🔇 Sprung-Sound aus')}
+          {sound ? tr('🔊 Sound on', '🔊 Sound an') : tr('🔇 Sound off', '🔇 Sound aus')}
         </button>
         <div className="bf-flash" aria-hidden="true" />
       </section>
@@ -635,7 +659,10 @@ const ListScreen: React.FC<
         {pair.map((s) => {
           const fresh = all.filter((u) => u.stage === s && !seenAtOpen.has(u.title)).length;
           return (
-            <button key={s} type="button" role="tab" aria-selected={s === stage} className={s === stage ? `is-active is-${s}` : ''} onClick={() => setStage(s)}>
+            <button key={s} type="button" role="tab" aria-selected={s === stage} className={s === stage ? `is-active is-${s}` : ''} onClick={() => {
+                if (s !== stage) playPick('tab');
+                setStage(s);
+              }}>
               {STAGES[s].label()}
               {fresh > 0 && s !== stage && <span className="bf-seg-dot" aria-label={tr('new', 'neu')} />}
             </button>
@@ -648,7 +675,7 @@ const ListScreen: React.FC<
       )}
 
       {items.length ? (
-        <div className="bf-stack">
+        <div key={stage} className="bf-stack bf-stage-in">
           {items.map((e) => (
             <FutureCard
               key={e.title}

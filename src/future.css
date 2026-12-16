@@ -331,3 +331,40 @@
 .bf-steps li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
 .bf-step-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--bf-hot-c); color: var(--bf-hot); }
 .bf-lang { align-self: center; }
+
+/* ---------- bet picked: tone + small burst (Vermutungen) ---------- */
+.bf-future { position: relative; }
+.bf-pick { position: relative; overflow: visible; }
+.bf-pick-label { display: inline-flex; align-items: center; gap: 6px; }
+.bf-pick-label.is-pop { animation: bf-pick-pop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.bf-pick-label.is-shake { animation: bf-pick-shake 0.4s ease-out; }
+@keyframes bf-pick-pop { 0% { transform: scale(1); } 35% { transform: scale(1.22) rotate(-4deg); } 100% { transform: scale(1); } }
+@keyframes bf-pick-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+
+.bf-pick-fx { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.bf-pick-fx::before { content: ''; position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid currentColor; box-shadow: 0 0 12px currentColor; animation: bf-pick-ring 0.55s ease-out forwards; }
+.bf-pick-fx.is-yes { color: var(--bf-yes); }
+.bf-pick-fx.is-no { color: var(--bf-no); }
+.bf-pick-fx i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; opacity: 0;
+  animation: bf-pick-spark 0.6s ease-out forwards; }
+.bf-pick-fx.is-no i { border-radius: 1px; width: 8px; height: 2px; animation-duration: 0.45s; }
+@keyframes bf-pick-ring { from { transform: scale(0.3); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+@keyframes bf-pick-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(6px); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(46px) scale(0.4); }
+}
+
+.bf-card-fx { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; animation: bf-card-glow 0.7s ease-out forwards; }
+.bf-card-fx.is-yes { --c: var(--bf-yes); }
+.bf-card-fx.is-no { --c: var(--bf-no); background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--c) 14%, transparent) 0 2px, transparent 2px 5px); }
+@keyframes bf-card-glow {
+  0% { opacity: 1; box-shadow: 0 0 0 2px var(--c), 0 0 26px color-mix(in srgb, var(--c) 55%, transparent); }
+  100% { opacity: 0; box-shadow: 0 0 0 1px var(--c), 0 0 4px transparent; }
+}
+
+.bf-stage-in { animation: bf-warp-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-pick-label.is-pop, .bf-pick-label.is-shake, .bf-stage-in { animation: none !important; }
+  .bf-pick-fx, .bf-card-fx { display: none; }
+}
