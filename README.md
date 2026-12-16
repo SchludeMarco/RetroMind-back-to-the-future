@@ -41,6 +41,13 @@ Vier Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   der Inhalt bleibt bis zum Stichtag verborgen. Jede Karte aus den anderen
   Bereichen lässt sich ebenfalls hineinlegen (geht in ihrem Jahr auf).
   Eingetroffene Kapseln geben Hellseher-Punkte.
+- **Details zu jeder Meldung:** Jeder Eintrag, egal wo er steht (Karten,
+  Lichter auf der Strecke, aufgegangene Kapseln), öffnet per Tipp ein Blatt
+  mit Hintergrund vom Bordcomputer ([`api/detail.js`](api/detail.js)):
+  Zusammenfassung und feste Abschnitte je nach Art, dazu die Knöpfe der Karte
+  und bei Terminen/Trends die Quelle. Bei Terminen erklärt die KI nur den
+  Hintergrund und erfindet keine neuen Daten. Antworten teilt Vercel eine
+  Woche lang zwischen allen Gästen; geöffnete Details bleiben im Browser.
 
 **Material:** Der Server holt es selbst aus kostenlosen Quellen ohne
 Schlüssel ([`api/_sources.js`](api/_sources.js)): Nachrichten-Feeds,

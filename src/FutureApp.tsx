@@ -20,12 +20,14 @@ import {
   isoDay,
   useBets,
   useCapsules,
+  useDetail,
   useFeed,
   useHintSeen,
   useIntro,
   useSeen,
   type Bet,
   type Capsule,
+  type DetailKind,
   type FeedEntry,
   type Stage,
 } from './store';
@@ -53,6 +55,8 @@ type Feed = ReturnType<typeof useFeed>;
 type Caps = ReturnType<typeof useCapsules>;
 type Bets = ReturnType<typeof useBets>;
 type Toast = { text: string; action?: { label: string; run: () => void } };
+/** An opened entry: what is shown in the detail sheet. */
+type Opened = { e: FeedEntry; kind: DetailKind; onJump?: () => void };
 
 const toTab = (s: string): Tab | null => (TABS.includes(s as Tab) ? (s as Tab) : LEGACY[s] ?? null);
 const readHash = (): Tab => toTab(window.location.hash.slice(1)) ?? 'sprung';
@@ -119,6 +123,9 @@ const icons = {
   arrow: <><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></>,
   thumb: <><path d="M7 10v11H4V10zM7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7" /></>,
   nope: <><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></>,
+  more: <><path d="M9 6l6 6-6 6" /></>,
+  link: <><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
+  close: <><path d="M6 6l12 12M18 6L6 18" /></>,
 };
 
 /* ---------- small parts ---------- */
@@ -221,7 +228,8 @@ const FutureCard: React.FC<{
   onBet?: (b: Bet) => void;
   toCapsule: (e: FeedEntry) => void;
   remind: (e: FeedEntry) => void;
-}> = ({ e, fresh, kept, bet, onBet, toCapsule, remind }) => {
+  onOpen: (e: FeedEntry) => void;
+}> = ({ e, fresh, kept, bet, onBet, toCapsule, remind, onOpen }) => {
   const speculative = e.stage === 'guess' || e.stage === 'whatif';
   // Tone and a small burst when you place a bet (tap again takes it back, quietly).
   const [fx, setFx] = useState<{ kind: Bet; n: number } | null>(null);
@@ -243,15 +251,22 @@ const FutureCard: React.FC<{
   return (
     <article className={`bf-card bf-future is-${e.stage}`}>
       {fx && <span key={fx.n} className={`bf-card-fx is-${fx.kind}`} aria-hidden="true" />}
-      <div className="bf-card-top">
-        <span className="bf-card-left">
-          <span className={`bf-mono bf-when is-${e.stage}`}>{e.date && e.stage === 'fixed' ? fmtDay(e.date) : e.when || e.year}</span>
-          {fresh && <NewMark />}
+      {/* Every entry opens its details (Marco, 2026-12-16: "will ich da draufklicken können"). */}
+      <button type="button" className="bf-card-open" onClick={() => onOpen(e)} aria-label={tr(`More about: ${e.title}`, `Mehr zu: ${e.title}`)}>
+        <span className="bf-card-top">
+          <span className="bf-card-left">
+            <span className={`bf-mono bf-when is-${e.stage}`}>{e.date && e.stage === 'fixed' ? fmtDay(e.date) : e.when || e.year}</span>
+            {fresh && <NewMark />}
+          </span>
+          <Level stage={e.stage} />
         </span>
-        <Level stage={e.stage} />
-      </div>
-      <h3>{e.title}</h3>
-      {e.note && <p className="bf-muted">{e.note}</p>}
+        <h3>{e.title}</h3>
+        {e.note && <span className="bf-muted bf-card-note">{e.note}</span>}
+        <span className={`bf-more is-${e.stage}`}>
+          {tr('More about it', 'Mehr dazu')}
+          <Icon d={icons.more} size={14} />
+        </span>
+      </button>
       {speculative && typeof e.odds === 'number' && (
         <div className="bf-odds" aria-label={tr(`On-board computer: ${e.odds} percent likely`, `Bordcomputer: ${e.odds} Prozent wahrscheinlich`)}>
           <span className="bf-odds-track">
@@ -291,6 +306,156 @@ const FutureCard: React.FC<{
         </button>
       </div>
     </article>
+  );
+};
+
+/* ---------- details of one entry ---------- */
+// Opens from every place an entry shows up: the cards after a jump, the
+// lights on "The road ahead", both lists, and opened time capsules.
+const DetailSheet: React.FC<
+  Opened & {
+    kept: boolean;
+    bet?: Bet;
+    onBet: (b: Bet) => void;
+    toCapsule: (e: FeedEntry) => void;
+    remind: (e: FeedEntry) => void;
+    onClose: () => void;
+  }
+> = ({ e, kind, onJump, kept, bet, onBet, toCapsule, remind, onClose }) => {
+  const { detail, loading, error, retry } = useDetail(kind, e);
+  const own = kind === 'own';
+  const speculative = !own && (e.stage === 'guess' || e.stage === 'whatif');
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div className="bf-sheet-back" role="dialog" aria-modal="true" aria-labelledby="bf-detail-title" onClick={(ev) => ev.target === ev.currentTarget && onClose()}>
+      <div className={`bf-sheet bf-detail ${own ? 'is-own' : `is-${e.stage}`}`}>
+        <div className="bf-detail-top">
+          <span className="bf-card-left">
+            <span className={`bf-mono bf-when ${own ? 'is-hot' : `is-${e.stage}`}`}>
+              {own ? tr(`Opens ${e.year}`, `Geht auf ${e.year}`) : e.date && e.stage === 'fixed' ? fmtDay(e.date) : e.when || e.year}
+            </span>
+            <span className="bf-detail-kind">{own ? tr('Your prediction', 'Deine Prognose') : STAGES[e.stage].label()}</span>
+          </span>
+          <button ref={closeRef} type="button" className="bf-icon-btn" onClick={onClose} aria-label={tr('Close', 'Schließen')}>
+            <Icon d={icons.close} size={20} />
+          </button>
+        </div>
+        <h2 id="bf-detail-title" className="bf-detail-title">{e.title}</h2>
+        {e.note && <p className="bf-muted">{e.note}</p>}
+        {speculative && typeof e.odds === 'number' && (
+          <div className="bf-odds">
+            <span className="bf-odds-track">
+              <span className={`bf-odds-fill is-${e.stage}`} style={{ width: `${e.odds}%` }} />
+            </span>
+            <span className="bf-mono">{tr(`${e.odds}% likely`, `${e.odds} % wahrscheinlich`)}</span>
+          </div>
+        )}
+
+        {detail ? (
+          <div className="bf-detail-body">
+            {detail.intro && <p className="bf-detail-intro">{detail.intro}</p>}
+            {detail.sections.map((s) => (
+              <section key={s.head}>
+                <h3 className={`bf-detail-head ${own ? 'is-hot' : `is-${e.stage}`}`}>{s.head}</h3>
+                <p>{s.text}</p>
+              </section>
+            ))}
+            <p className="bf-muted bf-small">
+              {speculative || own
+                ? tr('Written by the on-board computer. Speculation, no promise.', 'Vom Bordcomputer geschrieben. Spekulation, kein Versprechen.')
+                : tr('Background by the on-board computer; the date itself comes from the source.', 'Hintergrund vom Bordcomputer; der Termin selbst stammt aus der Quelle.')}
+            </p>
+          </div>
+        ) : loading ? (
+          <div className="bf-stack" aria-busy="true">
+            <p className="bf-muted bf-small">{tr('The on-board computer is looking closer …', 'Der Bordcomputer schaut genauer hin …')}</p>
+            <div className="bf-detail-skel" />
+            <div className="bf-detail-skel" />
+            <div className="bf-detail-skel is-short" />
+          </div>
+        ) : (
+          <div className="bf-card bf-error">
+            {!own && <p className={`bf-info is-${e.stage}`}>{STAGES[e.stage].info()}</p>}
+            <p>{error}</p>
+            <div className="bf-actions">
+              <button type="button" className="bf-btn" onClick={retry}>
+                <Icon d={icons.reload} size={16} />
+                {tr('Try again', 'Nochmal versuchen')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="bf-actions bf-detail-actions">
+          {!own && e.stage === 'fixed' && e.date && (
+            <button type="button" className="bf-btn" onClick={() => remind(e)}>
+              <Icon d={icons.bell} size={16} />
+              {tr('Remind me', 'Erinnern')}
+            </button>
+          )}
+          {speculative && (
+            <>
+              <button type="button" aria-pressed={bet === 'yes'} className={`bf-btn bf-pick ${bet === 'yes' ? 'is-yes' : ''}`} onClick={() => {
+                  playPick(bet === 'yes' ? 'undo' : 'yes');
+                  onBet('yes');
+                }}>
+                <span className="bf-pick-label">
+                  <Icon d={icons.thumb} size={16} />
+                  {tr('I believe it', 'Glaub ich')}
+                </span>
+              </button>
+              <button type="button" aria-pressed={bet === 'no'} className={`bf-btn bf-pick ${bet === 'no' ? 'is-no' : ''}`} onClick={() => {
+                  playPick(bet === 'no' ? 'undo' : 'no');
+                  onBet('no');
+                }}>
+                <span className="bf-pick-label">
+                  <Icon d={icons.nope} size={16} />
+                  {tr('Never', 'Niemals')}
+                </span>
+              </button>
+            </>
+          )}
+          {!own && (
+            <button type="button" className={`bf-btn ${kept ? 'is-done' : ''}`} disabled={kept} onClick={() => toCapsule(e)}>
+              <Icon d={kept ? icons.check : icons.box} size={16} />
+              {kept ? tr('In your capsule', 'In deiner Kapsel') : tr('Time capsule', 'Zeitkapsel')}
+            </button>
+          )}
+          {onJump && (
+            <button
+              type="button"
+              className="bf-btn"
+              onClick={() => {
+                onClose();
+                onJump();
+              }}
+            >
+              <Icon d={icons.sprung} size={16} />
+              {tr(`Jump toward ${e.year}`, `Richtung ${e.year} springen`)}
+            </button>
+          )}
+          {e.link && (
+            <a className="bf-btn" href={e.link} target="_blank" rel="noopener noreferrer">
+              <Icon d={icons.link} size={16} />
+              {tr('Source', 'Quelle')}
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -338,6 +503,7 @@ const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 interface ScreenProps {
   go: (t: Tab) => void;
   onHelp: () => void;
+  open: (o: Opened) => void;
 }
 
 type JumpPhase = 'idle' | 'charge' | 'warp' | 'arrived';
@@ -345,6 +511,7 @@ type JumpPhase = 'idle' | 'charge' | 'warp' | 'arrived';
 const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets; unseen: number; toCapsule: (e: FeedEntry) => void; remind: (e: FeedEntry) => void; seen: ReturnType<typeof useSeen> }> = ({
   go,
   onHelp,
+  open,
   feed: f,
   caps,
   bets,
@@ -544,6 +711,7 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
                   onBet={(b) => bets.bet(e.title, b)}
                   toCapsule={toCapsule}
                   remind={remind}
+                  onOpen={(x) => open({ e: x, kind: x.stage })}
                 />
               ))}
             </div>
@@ -588,12 +756,20 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
               title={`${e.year}: ${e.title}`}
               aria-label={`${e.year}: ${e.title}`}
               onClick={() => {
-                const best = JUMPS.reduce((a, b) => (Math.abs(now + b - e.year) < Math.abs(now + a - e.year) ? b : a));
-                setJump(best);
-                setArrivedAt(null);
-                setShown(now);
-                setPhase('idle');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                // A light opens its entry; from there you can still jump close to it.
+                playPick('tab');
+                open({
+                  e,
+                  kind: e.stage,
+                  onJump: () => {
+                    const best = JUMPS.reduce((a, b) => (Math.abs(now + b - e.year) < Math.abs(now + a - e.year) ? b : a));
+                    setJump(best);
+                    setArrivedAt(null);
+                    setShown(now);
+                    setPhase('idle');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  },
+                });
               }}
             />
           ))}
@@ -622,7 +798,7 @@ const ListScreen: React.FC<
     toCapsule: (e: FeedEntry) => void;
     remind: (e: FeedEntry) => void;
   }
-> = ({ area, go, onHelp, feed: f, caps, bets, seen, toCapsule, remind }) => {
+> = ({ area, go, onHelp, open, feed: f, caps, bets, seen, toCapsule, remind }) => {
   const pair: Stage[] = area === 'fest' ? ['fixed', 'trend'] : ['guess', 'whatif'];
   const [stage, setStage] = useState<Stage>(pair[0]);
   const [seenAtOpen] = useState(() => new Set(seen.seen));
@@ -686,6 +862,7 @@ const ListScreen: React.FC<
               onBet={(b) => bets.bet(e.title, b)}
               toCapsule={toCapsule}
               remind={remind}
+              onOpen={(x) => open({ e: x, kind: x.stage })}
             />
           ))}
         </div>
@@ -716,7 +893,15 @@ const ListScreen: React.FC<
 };
 
 /* ---------- time capsule ---------- */
-const KapselScreen: React.FC<ScreenProps & { draft: string; setDraft: (s: string) => void; caps: Caps; notify: (t: Toast) => void }> = ({ onHelp, draft, setDraft, caps, notify }) => {
+const KapselScreen: React.FC<ScreenProps & { draft: string; setDraft: (s: string) => void; caps: Caps; notify: (t: Toast) => void; upcoming: FeedEntry[] }> = ({
+  onHelp,
+  open: openDetail,
+  draft,
+  setDraft,
+  caps,
+  notify,
+  upcoming,
+}) => {
   const [years, setYears] = useState(1);
   const today = isoDay();
   const sealed = caps.capsules.filter((c) => c.opensAt > today);
@@ -729,6 +914,14 @@ const KapselScreen: React.FC<ScreenProps & { draft: string; setDraft: (s: string
     caps.add(draft, opens);
     setDraft('');
     notify({ text: tr(`Sealed until ${fmtDay(opens)}. It opens here on that day.`, `Verschlossen bis ${fmtDay(opens)}. An dem Tag geht sie hier auf.`) });
+  };
+
+  // An opened capsule shows the entry it came from, or the on-board computer's view on your own prediction.
+  const details = (c: Capsule) => {
+    const e = c.entry ?? (c.source ? upcoming.find((u) => u.title === c.source) : undefined);
+    if (e) return openDetail({ e, kind: e.stage });
+    const year = Number(c.opensAt.slice(0, 4));
+    openDetail({ e: { date: '', year, when: String(year), topic: '', title: c.source || c.text, note: '', stage: 'guess' }, kind: 'own' });
   };
 
   const label = (c: Capsule) => (c.source ? tr('From the look ahead', 'Aus dem Blick nach vorn') : tr('Your prediction', 'Deine Prognose'));
@@ -778,7 +971,13 @@ const KapselScreen: React.FC<ScreenProps & { draft: string; setDraft: (s: string
                 <span className="bf-mono bf-muted">
                   {label(c)} · {tr('sealed', 'versiegelt')} {fmtDay(c.createdAt)}
                 </span>
-                <p className="bf-capsule-text">„{c.text}“</p>
+                <button type="button" className="bf-card-open bf-capsule-open" onClick={() => details(c)}>
+                  <span className="bf-capsule-text">„{c.text}“</span>
+                  <span className="bf-more">
+                    {tr('More about it', 'Mehr dazu')}
+                    <Icon d={icons.more} size={14} />
+                  </span>
+                </button>
                 {c.result ? (
                   <span className={`bf-verdict is-${c.result}`}>{c.result === 'hit' ? tr('Came true', 'Eingetroffen') : tr('Missed', 'Daneben')}</span>
                 ) : (
@@ -846,6 +1045,7 @@ export const FutureApp: React.FC = () => {
   const seen = useSeen();
   const intro = useIntro();
   const [showIntro, setShowIntro] = useState(() => !intro.seen);
+  const [opened, setOpened] = useState<Opened | null>(null);
 
   useEffect(() => {
     const onHash = () => setTab(readHash());
@@ -887,7 +1087,7 @@ export const FutureApp: React.FC = () => {
   const toCapsule = (e: FeedEntry) => {
     const now = new Date().getFullYear();
     const opens = e.stage === 'fixed' && e.date ? e.date : `${Math.min(Math.max(e.year, now + 1), now + 25)}-${isoDay().slice(5)}`;
-    caps.add(tr(`This will happen: ${e.title}`, `Das tritt ein: ${e.title}`), opens, e.title);
+    caps.add(tr(`This will happen: ${e.title}`, `Das tritt ein: ${e.title}`), opens, e.title, e);
     setToast({
       text: tr(`In your time capsule until ${fmtDay(opens)}.`, `Bis ${fmtDay(opens)} in deiner Zeitkapsel.`),
       action: { label: tr('Show', 'Ansehen'), run: () => go('kapsel') },
@@ -918,7 +1118,7 @@ export const FutureApp: React.FC = () => {
     vermutung: unseenOf(['guess', 'whatif']) > 0,
     kapsel: openCapsules > 0,
   };
-  const shared = { go, onHelp: () => setShowIntro(true) };
+  const shared = { go, onHelp: () => setShowIntro(true), open: setOpened };
 
   return (
     <div className={`bf-app${EMBEDDED ? ' is-embedded' : ''}`}>
@@ -928,7 +1128,7 @@ export const FutureApp: React.FC = () => {
         {(tab === 'fest' || tab === 'vermutung') && (
           <ListScreen key={tab} {...shared} area={tab} feed={feed} caps={caps} bets={bets} seen={seen} toCapsule={toCapsule} remind={remind} />
         )}
-        {tab === 'kapsel' && <KapselScreen {...shared} draft={draft} setDraft={setDraft} caps={caps} notify={setToast} />}
+        {tab === 'kapsel' && <KapselScreen {...shared} draft={draft} setDraft={setDraft} caps={caps} notify={setToast} upcoming={upcoming} />}
       </main>
       {toast && (
         <div className="bf-toast" role="status">
@@ -959,6 +1159,18 @@ export const FutureApp: React.FC = () => {
           </button>
         ))}
       </nav>
+      {opened && (
+        <DetailSheet
+          key={`${opened.kind}|${opened.e.title}`}
+          {...opened}
+          kept={caps.capsules.some((c) => c.source === opened.e.title)}
+          bet={bets.bets[opened.e.title]}
+          onBet={(b) => bets.bet(opened.e.title, b)}
+          toCapsule={toCapsule}
+          remind={remind}
+          onClose={() => setOpened(null)}
+        />
+      )}
       {showIntro && (
         <Intro
           onDone={() => {

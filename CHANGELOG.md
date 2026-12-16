@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **2026-12-16 – Jede Meldung lässt sich antippen (PR #4).** Egal wo ein
+  Eintrag steht – nach dem Zeitsprung, in „Steht fest“, „Zeichnet sich ab“,
+  „Vermutungen“, „Was wäre wenn“, als Licht auf „Die Strecke vor dir“ oder in
+  einer aufgegangenen Zeitkapsel – ein Tipp öffnet jetzt die Details: eine
+  kurze Zusammenfassung und je nach Art Abschnitte wie „Worum es geht“, „Was
+  dafür spricht“, „Was dagegen spricht“ oder „Woran du merkst, dass es
+  kommt“, geschrieben vom Bordcomputer. Unten gibt es dieselben Knöpfe wie
+  auf der Karte (Erinnern, Glaub ich/Niemals, Zeitkapsel), dazu „Quelle“ bei
+  Terminen und Trends. Ein Licht auf der Strecke springt nicht mehr sofort,
+  sondern zeigt erst die Details; „Richtung … springen“ geht von dort aus.
+  Einmal geöffnete Details bleiben gespeichert und gehen beim nächsten Mal
+  sofort auf.
+
 - **2026-12-16 – Ton und Animation bei Vermutungen (PR #3).** Wer bei
   „Vermutungen“ oder „Was wäre wenn“ tippt, hört und sieht es jetzt: „Glaub
   ich“ klingt mit einem hellen, aufsteigenden Akkord, der Knopf hüpft, ein

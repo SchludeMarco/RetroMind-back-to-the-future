@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "functions": {
-    "api/future.js": { "maxDuration": 60 }
+    "api/future.js": { "maxDuration": 60 },
+    "api/detail.js": { "maxDuration": 30 }
   },
   "headers": [
     {
