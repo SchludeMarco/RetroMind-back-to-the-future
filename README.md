@@ -21,7 +21,7 @@ Vier Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   Maschine lädt, ein Zeittunnel füllt den ganzen Bildschirm (Lichtringe,
   Funken, der Jahreszähler rast hoch), ein Blitz – und du bist da. Dazu ein
   eigener Sound (Aufladen, Rauschen, Doppelknall bei der Ankunft), in der
-  Maschine abschaltbar ([`src/jumpSound.ts`](src/jumpSound.ts)). Darunter steht, was dort wahrscheinlich wartet; von
+  Maschine mit „Sound an/aus“ abschaltbar ([`src/jumpSound.ts`](src/jumpSound.ts)). Darunter steht, was dort wahrscheinlich wartet; von
   dort springst du weiter oder zurück ins Heute. Darunter „Dein nächster
   Schritt“ und „Die Strecke vor dir“: alle Einträge als Lichter auf einer
   Linie von heute bis 2100, ein Tipp springt in die Nähe.
@@ -29,9 +29,14 @@ Vier Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   Kalender-Erinnerung als .ics) und „Zeichnet sich ab“ (klare Trends, grobes
   Jahr). Beides nur aus Quellen; die Quellen stehen darunter.
 - **Vermutungen:** „Vermutungen“ (was der Bordcomputer für wahrscheinlich
-  hält, mit Prozent-Balken) und „Was wäre wenn“ (mutige Gedankenspiele bis
+  hält, mit blinkendem Prozent-Balken) und „Was wäre wenn“ (mutige Gedankenspiele bis
   ca. 75 Jahre voraus). Zu jeder Karte „Glaub ich“ oder „Niemals“ (nochmal
   tippen nimmt es zurück); oben steht, wie viele Ja und Niemals du hast.
+  Jeder Tipp hat Ton und kleine Animation: „Glaub ich“ steigt hell an, der
+  Knopf hüpft und sprüht grüne Funken; „Niemals“ brummt abwärts, der Knopf
+  schüttelt sich, die Karte flackert rot. Umschalten zwischen den beiden
+  Arten klickt kurz. Alle Töne hängen am Schalter „Sound an/aus“ in der
+  Maschine.
 - **Zeitkapsel:** eigene Prognosen für 1, 5, 10 oder 25 Jahre verschließen;
   der Inhalt bleibt bis zum Stichtag verborgen. Jede Karte aus den anderen
   Bereichen lässt sich ebenfalls hineinlegen (geht in ihrem Jahr auf).
