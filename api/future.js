@@ -35,8 +35,10 @@ const isBusy = (err) => err?.status === 503 || /\b503\b|UNAVAILABLE|high demand|
 // "Zeichnet sich ab" kept loading). The whole AI part gets AI_BUDGET_MS, one model at
 // most MODEL_MS, so the page always gets an answer, at worst the plain headlines.
 const isTimeout = (err) => err?.name === "AbortError" || err?.name === "TimeoutError" || /aborted|timed? ?out/i.test(String(err?.message || err));
-const AI_BUDGET_MS = 35000;
-const MODEL_MS = 20000;
+// Back to the Future asks for more and longer entries than Horizon did, so the
+// first model gets more time (2026-12-16: it took over 20 s and was cut off).
+const AI_BUDGET_MS = 48000;
+const MODEL_MS = 40000;
 const isMissingModel = (err) => err?.status === 404 || /\b404\b|NOT_FOUND|no longer available/i.test(String(err?.message || err));
 
 /** The last good answer per language, for as long as this instance lives. */
@@ -93,7 +95,7 @@ async function gather(lang, today) {
     Promise.all([String(year + 1), `${year + 1} in video games`, `${year + 1} in science`].map((t) => wikipedia(t))),
   ]);
   const monthAgo = new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 10);
-  const recentNews = news.filter((n) => n.date && n.date >= monthAgo && n.date <= today).slice(0, 30);
+  const recentNews = news.filter((n) => n.date && n.date >= monthAgo && n.date <= today).slice(0, 20);
   const sources = [
     ...recentNews.map((n) => ({ kind: "news", ...n })),
     ...rockets.filter((r) => r.date > today).map((r) => ({ kind: "launch", topic: lang === "de" ? "Raumfahrt" : "Space", ...r })),
@@ -124,11 +126,11 @@ function prompt(de, today, sources) {
         `"guess" und "whatif" sind deine eigenen, klar als Vermutung erkennbaren Blicke nach vorn (src 0), gern mutig, aber plausibel begründet.\n` +
         `Antworte NUR mit JSON in genau dieser Form:\n` +
         `{"upcoming":[{"src":2,"stage":"fixed|trend|guess|whatif","year":${year + 1},"when":"…","date":"JJJJ-MM-TT oder leer","topic":"…","title":"…","note":"…","odds":60}]}\n` +
-        `Bis zu 6 mit stage "fixed" (Termine NACH heute, die im Material mit genauem Datum stehen, z. B. LAUNCH oder geplante Ereignisse auf den PAGEs; "when" lesbar wie "02.08.2027"). ` +
-        `Bis zu 5 mit stage "trend" (Entwicklungen, die das Material klar erkennen lässt; "when" grob wie "ab 2027", date leer). ` +
-        `6 mit stage "guess" (Vermutungen: was wahrscheinlich kommt, verteilt über die nächsten 1 bis 30 Jahre; "when" wie "um 2032", date leer, ` +
+        `Bis zu 5 mit stage "fixed" (Termine NACH heute, die im Material mit genauem Datum stehen, z. B. LAUNCH oder geplante Ereignisse auf den PAGEs; "when" lesbar wie "02.08.2027"). ` +
+        `Bis zu 4 mit stage "trend" (Entwicklungen, die das Material klar erkennen lässt; "when" grob wie "ab 2027", date leer). ` +
+        `5 mit stage "guess" (Vermutungen: was wahrscheinlich kommt, verteilt über die nächsten 1 bis 30 Jahre; "when" wie "um 2032", date leer, ` +
         `"odds" = deine geschätzte Wahrscheinlichkeit 5–95). ` +
-        `5 mit stage "whatif" (Was wäre wenn: mutige Gedankenspiele, verteilt bis ${year + 75}; "when" wie "${year + 40}?", "title" beginnt mit "Was wäre, wenn", date leer, "odds" 1–30). ` +
+        `4 mit stage "whatif" (Was wäre wenn: mutige Gedankenspiele, verteilt bis ${year + 75}; "when" wie "${year + 40}?", "title" beginnt mit "Was wäre, wenn", date leer, "odds" 1–30). ` +
         `"year" ist immer das (geschätzte) Jahr als Zahl, nie vor ${year}. ` +
         `Alles auf Deutsch, title höchstens 70 Zeichen, note ein Satz bis 140 Zeichen (bei guess/whatif: warum), topic ein Wort.\n\n` +
         `MATERIAL:\n${material}`
@@ -138,11 +140,11 @@ function prompt(de, today, sources) {
         `"guess" and "whatif" are your own looks ahead, clearly recognizable as speculation (src 0), bold but plausibly reasoned.\n` +
         `Reply ONLY with JSON in exactly this shape:\n` +
         `{"upcoming":[{"src":2,"stage":"fixed|trend|guess|whatif","year":${year + 1},"when":"…","date":"YYYY-MM-DD or empty","topic":"…","title":"…","note":"…","odds":60}]}\n` +
-        `Up to 6 with stage "fixed" (dates AFTER today that the material gives exactly, e.g. a LAUNCH or planned events on the PAGEs; "when" readable like "Aug 2, 2027"). ` +
-        `Up to 5 with stage "trend" (developments the material clearly shows; "when" rough like "from 2027", date empty). ` +
-        `6 with stage "guess" (educated guesses: what will probably come, spread over the next 1 to 30 years; "when" like "around 2032", date empty, ` +
+        `Up to 5 with stage "fixed" (dates AFTER today that the material gives exactly, e.g. a LAUNCH or planned events on the PAGEs; "when" readable like "Aug 2, 2027"). ` +
+        `Up to 4 with stage "trend" (developments the material clearly shows; "when" rough like "from 2027", date empty). ` +
+        `5 with stage "guess" (educated guesses: what will probably come, spread over the next 1 to 30 years; "when" like "around 2032", date empty, ` +
         `"odds" = your estimated likelihood 5–95). ` +
-        `5 with stage "whatif" (bold thought experiments, spread up to ${year + 75}; "when" like "${year + 40}?", "title" starts with "What if", date empty, "odds" 1–30). ` +
+        `4 with stage "whatif" (bold thought experiments, spread up to ${year + 75}; "when" like "${year + 40}?", "title" starts with "What if", date empty, "odds" 1–30). ` +
         `"year" is always the (estimated) year as a number, never before ${year}. ` +
         `All in American English, title at most 70 characters, note one sentence up to 140 characters (for guess/whatif: why), topic one word.\n\n` +
         `MATERIAL:\n${material}`;
