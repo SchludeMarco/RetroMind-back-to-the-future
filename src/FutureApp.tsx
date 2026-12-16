@@ -240,9 +240,11 @@ const FutureCard: React.FC<{
     setFx(undo ? null : { kind: b, n: Date.now() });
     onBet(b);
   };
+  // Label and burst sit side by side in one button, so their keys must differ
+  // (the same key left old labels behind: "Glaub ich Glaub ich", 2026-12-16).
   const burst = (b: Bet) =>
     fx?.kind === b && (
-      <span key={fx.n} className={`bf-pick-fx is-${b}`} aria-hidden="true">
+      <span key={`fx-${fx.n}`} className={`bf-pick-fx is-${b}`} aria-hidden="true">
         {Array.from({ length: 8 }, (_, i) => (
           <i key={i} style={{ '--a': `${i * 45 + 22}deg` } as React.CSSProperties} />
         ))}
@@ -285,14 +287,14 @@ const FutureCard: React.FC<{
         {speculative && onBet && (
           <>
             <button type="button" aria-pressed={bet === 'yes'} className={`bf-btn bf-pick ${bet === 'yes' ? 'is-yes' : ''}`} onClick={() => pick('yes')}>
-              <span key={fx?.kind === 'yes' ? fx.n : 0} className={`bf-pick-label ${fx?.kind === 'yes' ? 'is-pop' : ''}`}>
+              <span key={`label-${fx?.kind === 'yes' ? fx.n : 0}`} className={`bf-pick-label ${fx?.kind === 'yes' ? 'is-pop' : ''}`}>
                 <Icon d={icons.thumb} size={16} />
                 {tr('I believe it', 'Glaub ich')}
               </span>
               {burst('yes')}
             </button>
             <button type="button" aria-pressed={bet === 'no'} className={`bf-btn bf-pick ${bet === 'no' ? 'is-no' : ''}`} onClick={() => pick('no')}>
-              <span key={fx?.kind === 'no' ? fx.n : 0} className={`bf-pick-label ${fx?.kind === 'no' ? 'is-shake' : ''}`}>
+              <span key={`label-${fx?.kind === 'no' ? fx.n : 0}`} className={`bf-pick-label ${fx?.kind === 'no' ? 'is-shake' : ''}`}>
                 <Icon d={icons.nope} size={16} />
                 {tr('Never', 'Niemals')}
               </span>

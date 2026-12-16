@@ -14,6 +14,9 @@
   sondern zeigt erst die Details; „Richtung … springen“ geht von dort aus.
   Einmal geöffnete Details bleiben gespeichert und gehen beim nächsten Mal
   sofort auf.
+  Außerdem behoben: Nach mehrmaligem Tippen standen „Glaub ich“ und
+  „Niemals“ doppelt oder dreifach im Knopf. Jetzt steht jede Beschriftung
+  wieder nur einmal da.
 
 - **2026-12-16 – Ton und Animation bei Vermutungen (PR #3).** Wer bei
   „Vermutungen“ oder „Was wäre wenn“ tippt, hört und sieht es jetzt: „Glaub
