@@ -18,8 +18,13 @@ Vercel-Projekt und nur noch mit der Zukunft (Marco, 2026-12-16).
 Vier Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
 
 - **Zeitsprung:** Wähle +1, +5, +10, +25 oder +50 Jahre und spring. Die
-  Maschine lädt, ein Zeittunnel füllt den ganzen Bildschirm (Lichtringe,
-  Funken, der Jahreszähler rast hoch), ein Blitz – und du bist da. Dazu ein
+  Maschine lädt in Ruhe (Energieanzeige und Bordmeldungen: Systeme, Energie,
+  Kurs), ein Zeittunnel füllt den ganzen Bildschirm (Sterne, Lichtringe,
+  Funken), der Jahreszähler läuft Jahr für Jahr – langsam los, schnell in der
+  Mitte, bremsend vor dem Ziel – mit Tempoanzeige und den Ereignissen der
+  Jahre, die gerade vorbeiziehen, dann ein Blitz – und du bist da. Etwa 7
+  Sekunden. „Zurück ins Heute“ ist ein eigener Rücksprung mit derselben
+  Animation, rückwärts und in Türkis. Dazu ein
   eigener Sound (Aufladen, Rauschen, Doppelknall bei der Ankunft), in der
   Maschine mit „Sound an/aus“ abschaltbar ([`src/jumpSound.ts`](src/jumpSound.ts)). Darunter steht, was dort wahrscheinlich wartet; von
   dort springst du weiter oder zurück ins Heute. Darunter „Dein nächster
