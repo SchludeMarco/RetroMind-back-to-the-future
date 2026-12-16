@@ -41,7 +41,7 @@ export interface Capsule {
   source?: string;
 }
 
-const FEED_KEY = `bttf.feed.v1.${LANG}`;
+const FEED_KEY = `bttf.feed.v2.${LANG}`;
 const CAPSULES_KEY = 'bttf.capsules';
 const BETS_KEY = 'bttf.bets';
 const FRESH_FOR = 6 * 60 * 60 * 1000;
@@ -87,8 +87,8 @@ export function useFeed() {
       // A GET per language and day, so all guests share one answer from Vercel's cache (api/timeline.js).
       const res = await fetch(`/api/future?lang=${LANG}&day=${isoDay()}`, {
         headers: { ...guestHeaders() },
-        // Never keep the skeleton forever: the server answers within about 45 s at most.
-        signal: AbortSignal.timeout(60000),
+        // Never keep the skeleton forever: the server answers within about 55 s at most.
+        signal: AbortSignal.timeout(70000),
       });
       // Inside RetroMind the guest token is good for half a day; RetroMind then fetches a new one.
       if (res.status === 401 && EMBEDDED) tellRetroMind({ type: 'rm-tt:expired' });
