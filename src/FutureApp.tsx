@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import '@fontsource/orbitron/latin-700.css';
 import '@fontsource/orbitron/latin-900.css';
 import '@fontsource/space-grotesk/latin-500.css';
@@ -11,6 +12,7 @@ import '@fontsource/jetbrains-mono/latin-700.css';
 import './future.css';
 import { EMBEDDED, START_AREA, onRetroMind, tellRetroMind } from './embed';
 import { LANG, LOCALE, setLang, tr } from './i18n';
+import { playJump, setSoundOn, soundOn } from './jumpSound';
 import {
   daysUntil,
   downloadEventReminder,
@@ -332,6 +334,9 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
   const [phase, setPhase] = useState<JumpPhase>('idle');
   const [shown, setShown] = useState(now);
   const [arrivedAt, setArrivedAt] = useState<number | null>(null);
+  // The full-screen time tunnel over everything while jumping (until the flash has faded).
+  const [portal, setPortal] = useState(false);
+  const [sound, setSound] = useState(soundOn);
   const timers = useRef<number[]>([]);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
   // From where you arrived you jump on; "Back to today" starts over.
@@ -355,6 +360,8 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
       return;
     }
     setPhase('charge');
+    setPortal(true);
+    playJump(0.9, 1.25);
     navigator.vibrate?.(30);
     timers.current.push(
       window.setTimeout(() => {
@@ -373,6 +380,7 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
         setShown(target);
         setPhase('arrived');
       }, 2150),
+      window.setTimeout(() => setPortal(false), 2950),
       window.setTimeout(() => arrivalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 2700)
     );
   };
@@ -447,8 +455,42 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
           <Icon d={icons.sprung} size={20} />
           {phase === 'charge' ? tr('Charging …', 'Lädt …') : phase === 'warp' ? tr('Jumping …', 'Springt …') : tr(`Jump to ${target}`, `Sprung nach ${target}`)}
         </button>
+        <button
+          type="button"
+          className="bf-sound"
+          aria-pressed={sound}
+          onClick={() => {
+            setSoundOn(!sound);
+            setSound(!sound);
+          }}
+        >
+          {sound ? tr('🔊 Jump sound on', '🔊 Sprung-Sound an') : tr('🔇 Jump sound off', '🔇 Sprung-Sound aus')}
+        </button>
         <div className="bf-flash" aria-hidden="true" />
       </section>
+
+      {portal &&
+        createPortal(
+          <div className={`bf-app bf-tunnel is-${phase}`} aria-hidden="true">
+            <div className="bf-tunnel-rays" />
+            <div className="bf-tunnel-rings">
+              {Array.from({ length: 9 }, (_, i) => (
+                <span key={i} style={{ '--i': i } as React.CSSProperties} />
+              ))}
+            </div>
+            <div className="bf-tunnel-sparks">
+              {Array.from({ length: 24 }, (_, i) => (
+                <span key={i} style={{ '--a': `${i * 15 + (i % 3) * 5}deg`, '--d': `${(i % 5) * -0.09}s` } as React.CSSProperties} />
+              ))}
+            </div>
+            <div className="bf-tunnel-year">
+              <small>{phase === 'arrived' ? tr('ARRIVED', 'ANGEKOMMEN') : phase === 'warp' ? tr('JUMPING', 'SPRUNG') : tr('CHARGING', 'LÄDT')}</small>
+              <strong>{phase === 'arrived' ? arrivedAt : shown}</strong>
+            </div>
+            <div className="bf-tunnel-flash" />
+          </div>,
+          document.body
+        )}
 
       {phase === 'arrived' && arrivedAt != null && (
         <section className="bf-arrival" aria-live="polite" ref={arrivalRef}>

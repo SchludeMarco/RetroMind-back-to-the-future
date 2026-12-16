@@ -18,8 +18,10 @@ Vercel-Projekt und nur noch mit der Zukunft (Marco, 2026-12-16).
 Vier Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
 
 - **Zeitsprung:** Wähle +1, +5, +10, +25 oder +50 Jahre und spring. Die
-  Maschine lädt, Lichtstreifen rasen vorbei, der Jahreszähler rast hoch, ein
-  Blitz – und du bist da. Darunter steht, was dort wahrscheinlich wartet; von
+  Maschine lädt, ein Zeittunnel füllt den ganzen Bildschirm (Lichtringe,
+  Funken, der Jahreszähler rast hoch), ein Blitz – und du bist da. Dazu ein
+  eigener Sound (Aufladen, Rauschen, Doppelknall bei der Ankunft), in der
+  Maschine abschaltbar ([`src/jumpSound.ts`](src/jumpSound.ts)). Darunter steht, was dort wahrscheinlich wartet; von
   dort springst du weiter oder zurück ins Heute. Darunter „Dein nächster
   Schritt“ und „Die Strecke vor dir“: alle Einträge als Lichter auf einer
   Linie von heute bis 2100, ein Tipp springt in die Nähe.
@@ -75,8 +77,6 @@ Umgebungsvariablen (Production), siehe [`.env.example`](.env.example):
 - Gemeinsame Tipps: sehen, wie viele Gäste bei einer Vermutung „Glaub ich“
   gesagt haben (braucht einen kleinen Speicher, z. B. den von RetroMind).
 - Zeitkapsel geräteübergreifend speichern (heute nur in diesem Browser).
-- Eigene Zeitsprung-Geräusche (Laden, Sprung, Ankunft), passend zu RetroMinds
-  Musik, mit Stummschalter.
 
 ### Könnte
 - Wochenrückblick nach vorn: jeden Montag die drei spannendsten neuen

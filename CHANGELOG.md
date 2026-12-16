@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **2026-12-16 – Zeitsprung mit Sound und Zeittunnel (PR #2).** Nach dem
+  Tipp auf „Sprung nach …“ läuft jetzt ein Zeittunnel über den ganzen
+  Bildschirm: Lichtringe rasen auf dich zu, Funken fliegen, das Jahr zählt in
+  der Mitte hoch, bei der Ankunft blitzt es. Dazu ein eigener Sound – die
+  Maschine lädt sich hörbar auf, rauscht beim Sprung und landet mit einem
+  Doppelknall. Abschaltbar mit „Sprung-Sound an/aus“ unter dem Knopf.
+
 - **2026-12-16 – Der Bordcomputer bekommt mehr Zeit (PR #1).** Beim ersten
   Öffnen brach die KI nach 20 Sekunden ab, darum gab es nur Raketenstarts.
   Jetzt hat sie gut 40 Sekunden und schreibt etwas knapper (je Bereich ein
