@@ -154,6 +154,54 @@
   filter: drop-shadow(0 0 6px var(--bf-hot)); animation: bf-trail 2.4s ease-out forwards; }
 @keyframes bf-trail { 0% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0; clip-path: inset(0 0 0 100%); } }
 
+/* the jump sound switch */
+.bf-sound { align-self: center; padding: 6px 12px; border-radius: 999px; border: 1px solid #3b2a5e; background: rgba(5, 2, 12, 0.6); font: 500 12px/1 var(--bf-body); color: var(--bf-muted); }
+.bf-sound[aria-pressed='true'] { color: var(--bf-cyan); border-color: rgba(47, 243, 224, 0.4); }
+
+/* the full-screen time tunnel while jumping: rings rushing at you, rays
+   turning, sparks flying outward, the year in the middle, a white flash on
+   arrival. Own neon look, no film imagery. */
+.bf-app.bf-tunnel { position: fixed; inset: 0; z-index: 100; max-width: none; min-height: 0; margin: 0; overflow: hidden; pointer-events: none;
+  display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, #2a0b24 0%, #07040f 70%); animation: bf-tunnel-in 0.35s ease-out; }
+@keyframes bf-tunnel-in { from { opacity: 0; transform: scale(1.15); } }
+.bf-app.bf-tunnel.is-arrived { animation: bf-tunnel-out 0.8s ease-in forwards; }
+@keyframes bf-tunnel-out { 0%, 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+
+.bf-tunnel-rays { position: absolute; inset: -50%; opacity: 0.35;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 62, 165, 0.0) 0deg 7deg, rgba(255, 62, 165, 0.55) 8deg, rgba(47, 243, 224, 0) 9deg 16deg, rgba(47, 243, 224, 0.5) 17deg, transparent 18deg 24deg);
+  mask-image: radial-gradient(circle, transparent 6%, #000 40%); -webkit-mask-image: radial-gradient(circle, transparent 6%, #000 40%);
+  animation: bf-spin 4s linear infinite; }
+.bf-tunnel.is-warp .bf-tunnel-rays { opacity: 0.85; animation-duration: 0.9s; }
+@keyframes bf-spin { to { transform: rotate(360deg); } }
+
+.bf-tunnel-rings { position: absolute; inset: 0; display: grid; place-items: center; }
+.bf-tunnel-rings span { position: absolute; width: 40vmin; height: 40vmin; border-radius: 50%; border: 3px solid var(--bf-hot); opacity: 0;
+  box-shadow: 0 0 18px var(--bf-hot), inset 0 0 18px var(--bf-hot); animation: bf-ring 1.4s cubic-bezier(0.55, 0, 1, 0.45) infinite; animation-delay: calc(var(--i) * -0.155s); }
+.bf-tunnel-rings span:nth-child(3n) { border-color: var(--bf-cyan); box-shadow: 0 0 18px var(--bf-cyan), inset 0 0 18px var(--bf-cyan); }
+.bf-tunnel-rings span:nth-child(3n + 1) { border-color: var(--bf-pink); box-shadow: 0 0 18px var(--bf-pink), inset 0 0 18px var(--bf-pink); }
+.bf-tunnel.is-warp .bf-tunnel-rings span { animation-duration: 0.45s; animation-delay: calc(var(--i) * -0.05s); }
+@keyframes bf-ring { 0% { transform: scale(0.05); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+
+.bf-tunnel-sparks { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 0.2s; }
+.bf-tunnel.is-warp .bf-tunnel-sparks { opacity: 1; }
+.bf-tunnel-sparks span { position: absolute; width: 3px; height: 14vmin; border-radius: 3px; background: linear-gradient(to top, transparent, #fff, var(--bf-hot));
+  transform: rotate(var(--a)) translateY(-10vmin); animation: bf-spark 0.45s linear infinite; animation-delay: var(--d); }
+.bf-tunnel-sparks span:nth-child(even) { background: linear-gradient(to top, transparent, #fff, var(--bf-cyan)); }
+@keyframes bf-spark { 0% { transform: rotate(var(--a)) translateY(-6vmin) scaleY(0.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-70vmin) scaleY(1.6); opacity: 0; } }
+
+.bf-tunnel-year { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 26px; border-radius: 16px;
+  background: rgba(5, 2, 12, 0.82); border: 1px solid #3b2a5e; box-shadow: 0 0 40px rgba(255, 122, 26, 0.35); }
+.bf-tunnel-year small { font: 700 11px/1 var(--bf-display); letter-spacing: 4px; color: var(--bf-cyan); }
+.bf-tunnel-year strong { font: 900 clamp(48px, 16vmin, 96px)/1 var(--bf-display); letter-spacing: 4px; font-variant-numeric: tabular-nums; color: var(--bf-hot);
+  text-shadow: 0 0 10px rgba(255, 122, 26, 0.85), 0 0 34px rgba(255, 122, 26, 0.45); }
+.bf-tunnel.is-charge .bf-tunnel-year { animation: bf-hum 0.12s steps(2) infinite; }
+.bf-tunnel.is-warp .bf-tunnel-year strong { animation: bf-flicker 0.09s steps(2) infinite; }
+.bf-tunnel.is-arrived .bf-tunnel-year { animation: bf-shake 0.35s ease-out; }
+@keyframes bf-hum { 50% { transform: translate(1px, -1px); } }
+
+.bf-tunnel-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff 0%, rgba(255, 220, 180, 0.9) 35%, rgba(255, 122, 26, 0.4) 60%, transparent 80%); opacity: 0; }
+.bf-tunnel.is-arrived .bf-tunnel-flash { animation: bf-flash 0.6s ease-out; }
+
 .bf-arrival { animation: bf-warp-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 @media (prefers-reduced-motion: reduce) {
