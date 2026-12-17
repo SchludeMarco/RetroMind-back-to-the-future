@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **2026-12-17 – Neu: „Jetzt“, die Startrampe in die Zukunft (PR #6).** Ein
+  fünfter Bereich ganz links zeigt, was gerade in der Welt passiert – und zu
+  jeder Meldung, wohin sie wahrscheinlich führt. Der Bordcomputer sucht die
+  7 wichtigsten Meldungen der letzten Tage aus, erzählt sie kurz nach und
+  schätzt Jahr und Wahrscheinlichkeit für den Blick nach vorn. Dazu ein
+  LIVE-Laufband, Themenfilter, zu jeder Meldung ein Bild (freie Bilder aus
+  Wikipedia oder eigene animierte Neon-Szenen: Chip, Planet, Atom, Sonne,
+  Herzschlag, Balken, Globus, Equalizer) und eine Lichtbrücke von HEUTE ins
+  Zieljahr. Antippen öffnet die ganze Meldung: Vorlesen, Glaub ich/Niemals,
+  Zeitkapsel, Quelle – und „Sprung nach …“ startet die Zeitmaschine direkt
+  in dieses Jahr. „Sendung starten“ spielt alles ab wie Nachrichten aus der
+  Zukunft, mit Bildern, Sprecherstimme, Synthie-Musik und Jahreszähler. Beim
+  Öffnen stimmt sich hörbar ein Radio ein. Im Zeitsprung führt ein kleines
+  Laufband nach „Jetzt“.
+
 - **2026-12-16 – Jede Meldung lässt sich antippen (PR #4).** Egal wo ein
   Eintrag steht – nach dem Zeitsprung, in „Steht fest“, „Zeichnet sich ab“,
   „Vermutungen“, „Was wäre wenn“, als Licht auf „Die Strecke vor dir“ oder in

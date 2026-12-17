@@ -337,3 +337,64 @@ export function useDetail(kind: DetailKind, e: FeedEntry) {
 
   return { detail, loading, error, retry: () => setTries((t) => t + 1) };
 }
+
+/* ---------- Now: what is happening, and where it leads (api/now.js) ---------- */
+
+export type NowCat = 'tech' | 'space' | 'science' | 'climate' | 'health' | 'economy' | 'world' | 'culture';
+
+export interface NowStory {
+  id: string;
+  cat: NowCat;
+  topic: string;
+  title: string;
+  summary: string;
+  why: string;
+  date: string;
+  link: string;
+  source: string;
+  /** A freely licensed Wikipedia picture; without it the app draws its own scene. */
+  image?: { src: string; page: string; file: string };
+  /** The on-board computer's guess of where it leads. */
+  next?: { title: string; note: string; year: number; when: string; odds: number };
+}
+
+export interface NowFeed {
+  today: string;
+  fetchedAt: number;
+  stories: NowStory[];
+  basic?: boolean;
+}
+
+const NOW_KEY = `bttf.now.v1.${LANG}`;
+const NOW_FRESH = 3 * 60 * 60 * 1000;
+
+export function useNow() {
+  const [now, setNow] = useState<NowFeed | null>(() => read<NowFeed | null>(NOW_KEY, null));
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch(`/api/now?lang=${LANG}&day=${isoDay()}`, { headers: { ...guestHeaders() }, signal: AbortSignal.timeout(65000) });
+      if (res.status === 401 && EMBEDDED) tellRetroMind({ type: 'rm-tt:expired' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.stories?.length) throw new Error(String(res.status));
+      const next: NowFeed = { ...data, fetchedAt: data.basic ? Date.now() - NOW_FRESH + 20 * 60 * 1000 : Date.now() };
+      write(NOW_KEY, next);
+      setNow(next);
+    } catch {
+      setError(tr('The signal from today is not coming through right now.', 'Das Signal aus dem Heute kommt gerade nicht durch.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!now || Date.now() - now.fetchedAt > NOW_FRESH) void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { now, loading, error, reload: load };
+}
