@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **2026-12-17 – Neu: „Jetzt“, die Startrampe in die Zukunft (PR #5).** Ein
+- **2026-12-17 – Neu: „Jetzt“, die Startrampe in die Zukunft (PR #6).** Ein
   fünfter Bereich ganz links zeigt, was gerade in der Welt passiert – und zu
   jeder Meldung, wohin sie wahrscheinlich führt. Der Bordcomputer sucht die
   7 wichtigsten Meldungen der letzten Tage aus, erzählt sie kurz nach und
