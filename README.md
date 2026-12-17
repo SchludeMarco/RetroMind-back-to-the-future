@@ -15,7 +15,27 @@ Vercel-Projekt und nur noch mit der Zukunft (Marco, 2026-12-16).
 
 ## Was Back to the Future kann
 
-Vier Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
+Fünf Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
+
+- **Jetzt (die Startrampe):** Was gerade passiert, als Sprungbrett nach vorn
+  ([`src/NowScreen.tsx`](src/NowScreen.tsx), [`api/now.js`](api/now.js)). Der
+  Bordcomputer wählt aus den Nachrichten der letzten Tage die 7 wichtigsten
+  Meldungen (bunt gemischt), erzählt sie nur nach dem Material nach und sagt
+  zu jeder, wohin sie wahrscheinlich führt – mit Jahr und Prozent. Oben ein
+  LIVE-Laufband, Themenfilter, jede Meldung mit Bild: ein freies Bild aus
+  Wikipedia (nur frei lizenziert, mit Nachweis) oder eine eigene animierte
+  Neon-Szene je Thema ([`src/NowArt.tsx`](src/NowArt.tsx)). Eine
+  Lichtbrücke läuft von HEUTE ins Zieljahr. Antippen öffnet die Meldung mit
+  „Warum das wichtig ist“, „Wohin das führt“, Vorlesen (Stimme des Browsers),
+  Glaub ich/Niemals, Zeitkapsel, Quelle und **„Sprung nach …“**: die
+  Zeitmaschine startet und springt direkt in das Jahr. **„Sendung starten“**
+  spielt alle Meldungen wie Nachrichten aus der Zukunft ab: Bild mit langsamer
+  Kamerafahrt, Text, Sprecherstimme, Synthie-Teppich darunter, danach der
+  Jahreszähler mit Lichtringen und dem Blick nach vorn; Pause, vor, zurück.
+  Ton beim Öffnen (Radio stimmt sich ein), beim Antippen und beim Sprung über
+  die Brücke ([`src/nowSound.ts`](src/nowSound.ts)), alles am Schalter
+  „Sound an/aus“. Im Zeitsprung zeigt ein kleines Laufband das Heute und
+  führt nach „Jetzt“. Ohne KI gibt es die Schlagzeilen, wie sie sind.
 
 - **Zeitsprung:** Wähle +1, +5, +10, +25 oder +50 Jahre und spring. Die
   Maschine lädt, ein Zeittunnel füllt den ganzen Bildschirm (Lichtringe,
@@ -56,7 +76,8 @@ Google-Suche) wählt und formuliert; „Steht fest“ und „Zeichnet sich ab“
 müssen ihre Quelle nennen, Vermutungen und Was-wäre-wenn sind als
 Spekulation gekennzeichnet. Alle Gäste teilen sich eine Antwort pro Sprache
 (6 Stunden in Vercels Zwischenspeicher). Ohne KI zeigt die App die nächsten
-Raketenstarts so, wie sie sind.
+Raketenstarts so, wie sie sind. „Jetzt“ teilt sich eine Antwort pro Sprache
+für 3 Stunden.
 
 **Roter Faden:** Beim ersten Besuch eine kurze Einführung (danach hinter dem
 ? oben, dort auch der Sprachwechsel), in jedem Bereich „So geht’s hier“,
@@ -91,6 +112,11 @@ Umgebungsvariablen (Production), siehe [`.env.example`](.env.example):
 - Zeitkapsel geräteübergreifend speichern (heute nur in diesem Browser).
 
 ### Könnte
+- Eigene KI-Bilder je Meldung (z. B. über Vercel AI Gateway oder Gemini
+  Bildmodelle), sobald dafür Zugang bzw. Kontingent da ist; heute freie
+  Wikipedia-Bilder und eigene Neon-Szenen.
+- Natürlichere Sprecherstimme für die Sendung (KI-Sprachausgabe statt der
+  Browserstimme).
 - Wochenrückblick nach vorn: jeden Montag die drei spannendsten neuen
   Vermutungen als kleine Meldung in RetroMind.
 - „Zukunfts-Duell“ mit RetroMind Gaming: wer liegt mit seinen Kapseln öfter
