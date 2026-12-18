@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **2026-12-18 – Startton und Start-Animation (PR #8).** Jeder Start von
+  Back to the Future ist jetzt hör- und sichtbar: Eine Neon-Linie flackert
+  auf wie ein alter Bildschirm, das Gitter steigt auf, und die zwölf Lichter
+  eines Rings um das Logo gehen eins nach dem anderen an, jedes mit einem
+  steigenden Piepton. Dann die Zündung: weißer Blitz, Druckwelle, der Ring
+  wird türkis und dreht sich, das Logo springt hervor, „BACK TO THE FUTURE“
+  flackert Buchstabe für Buchstabe herein, dazu ein heller Synthie-Akkord mit
+  tiefem Wumms und Glockenspiel. „Zeitmaschine bereit“ – und die App rauscht
+  heran. Dauert knapp 3 Sekunden, ein Tipp überspringt es. In RetroMind
+  startet es genau dann, wenn der Zeitsprung-Blitz die App einblendet, bei
+  jedem Öffnen. Lässt der Browser noch keinen Ton zu (z. B. beim direkten
+  Öffnen ohne Antippen), wartet der Ring mit „Tippen zum Starten“. Hängt am
+  Schalter „Sound an/aus“; mit „Bewegung reduzieren“ nur ruhig eingeblendet.
+
 - **2026-12-17 – Neu: „Jetzt“, die Startrampe in die Zukunft (PR #6).** Ein
   fünfter Bereich ganz links zeigt, was gerade in der Welt passiert – und zu
   jeder Meldung, wohin sie wahrscheinlich führt. Der Bordcomputer sucht die
