@@ -43,6 +43,14 @@ const EMBED_HEADER = "x-tt-guest";
 const secret = () => process.env.APPS_GUEST_SECRET || "";
 const enc = new TextEncoder();
 
+function sameSecret(want, given) {
+  const got = String(given || "");
+  if (!want || got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
 async function hmac(text) {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(text)));
@@ -74,7 +82,7 @@ async function readEmbedToken(value) {
   const iat = Number(iatStr);
   const age = Math.floor(Date.now() / 1000) - iat;
   if (!Number.isFinite(iat) || age < 0 || age > EMBED_MAX_AGE) return null;
-  if ((await hmac(`embed:${email}.${iat}`)) !== sig) return null;
+  if (!sameSecret(await hmac(`embed:${email}.${iat}`), sig)) return null;
   return { email, age };
 }
 
@@ -92,7 +100,7 @@ async function readCookie(header) {
   const iat = Number(iatStr);
   const age = Math.floor(Date.now() / 1000) - iat;
   if (!Number.isFinite(iat) || age < 0 || age > MAX_AGE) return null;
-  if ((await hmac(`${email}.${iat}`)) !== sig) return null;
+  if (!sameSecret(await hmac(`${email}.${iat}`), sig)) return null;
   return { email, age };
 }
 
