@@ -15,6 +15,15 @@ Vercel-Projekt und nur noch mit der Zukunft (Marco, 2026-12-16).
 
 ## Was Back to the Future kann
 
+**Start:** Jeder Start (und in RetroMind jedes Öffnen) beginnt mit einer
+eigenen Start-Animation und einem Startton
+([`src/BootScreen.tsx`](src/BootScreen.tsx),
+[`src/bootSound.ts`](src/bootSound.ts)): Neon-Linie, ein Ring aus zwölf
+Lichtern geht mit steigenden Pieptönen an, Zündung mit Blitz, Druckwelle,
+Akkord und Glockenspiel, Logo und Schriftzug, „Zeitmaschine bereit“. Ein
+Tipp überspringt es; ohne Tonfreigabe des Browsers wartet „Tippen zum
+Starten“.
+
 Fünf Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
 
 - **Jetzt (die Startrampe):** Was gerade passiert, als Sprungbrett nach vorn

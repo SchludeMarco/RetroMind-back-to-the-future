@@ -15,6 +15,7 @@ import { Header, Hint, Icon, icons } from './ui';
 import { NowScreen, NowTeaser } from './NowScreen';
 import { LANG, LOCALE, setLang, tr } from './i18n';
 import { playJump, playPick, setSoundOn, soundOn } from './jumpSound';
+import { BootScreen } from './BootScreen';
 import {
   daysUntil,
   downloadEventReminder,
@@ -999,6 +1000,9 @@ export const FutureApp: React.FC = () => {
   const [showIntro, setShowIntro] = useState(() => !intro.seen);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [preset, setPreset] = useState<{ year: number; n: number } | undefined>();
+  // The start (BootScreen): on every start, and inside RetroMind each time it
+  // fades the app in. There it waits for RetroMind's "shown" (at most 8 s).
+  const [boot, setBoot] = useState({ on: true, armed: !EMBEDDED, n: 0 });
 
   useEffect(() => {
     const onHash = () => setTab(readHash());
@@ -1011,7 +1015,13 @@ export const FutureApp: React.FC = () => {
   useEffect(() => {
     if (window.location.hash.slice(1) !== tab) window.history.replaceState(null, '', `#${tab}`);
     tellRetroMind({ type: 'rm-tt:ready' });
-    return onRetroMind((msg) => {
+    const fallback = window.setTimeout(() => setBoot((b) => (b.on && !b.armed ? { ...b, armed: true } : b)), 8000);
+    const off = onRetroMind((msg) => {
+      if (msg.type === 'rm-tt:shown') {
+        window.clearTimeout(fallback);
+        setBoot((b) => (b.on ? (b.armed ? b : { ...b, armed: true }) : { on: true, armed: true, n: b.n + 1 }));
+        return;
+      }
       const t = msg.type === 'rm-tt:go' && msg.area ? toTab(msg.area) : null;
       if (t) {
         setTab(t);
@@ -1019,6 +1029,10 @@ export const FutureApp: React.FC = () => {
         window.scrollTo({ top: 0 });
       }
     });
+    return () => {
+      window.clearTimeout(fallback);
+      off();
+    };
     // Once, on start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1142,7 +1156,8 @@ export const FutureApp: React.FC = () => {
           onClose={() => setOpened(null)}
         />
       )}
-      {showIntro && (
+      {boot.on && <BootScreen key={boot.n} armed={boot.armed} delayMs={EMBEDDED ? 350 : 120} onDone={() => setBoot((b) => ({ ...b, on: false }))} />}
+      {showIntro && !boot.on && (
         <Intro
           onDone={() => {
             intro.done();
