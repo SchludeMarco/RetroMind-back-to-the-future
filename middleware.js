@@ -43,6 +43,14 @@ const EMBED_HEADER = "x-tt-guest";
 const secret = () => process.env.APPS_GUEST_SECRET || "";
 const enc = new TextEncoder();
 
+function sameSecret(want, given) {
+  const got = String(given || "");
+  if (!want || got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
 async function hmac(text) {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(text)));
@@ -74,7 +82,7 @@ async function readEmbedToken(value) {
   const iat = Number(iatStr);
   const age = Math.floor(Date.now() / 1000) - iat;
   if (!Number.isFinite(iat) || age < 0 || age > EMBED_MAX_AGE) return null;
-  if ((await hmac(`embed:${email}.${iat}`)) !== sig) return null;
+  if (!sameSecret(await hmac(`embed:${email}.${iat}`), sig)) return null;
   return { email, age };
 }
 
@@ -92,7 +100,7 @@ async function readCookie(header) {
   const iat = Number(iatStr);
   const age = Math.floor(Date.now() / 1000) - iat;
   if (!Number.isFinite(iat) || age < 0 || age > MAX_AGE) return null;
-  if ((await hmac(`${email}.${iat}`)) !== sig) return null;
+  if (!sameSecret(await hmac(`${email}.${iat}`), sig)) return null;
   return { email, age };
 }
 
@@ -130,6 +138,33 @@ function deny(request, url) {
   return redirect(door.toString(), clearCookie());
 }
 
+function serviceUnavailable(request, url) {
+  const headers = { "Cache-Control": "no-store", "Retry-After": "30" };
+  if (url.pathname.startsWith("/api/") || !isPage(request)) {
+    return new Response(JSON.stringify({ error: "guest_access_temporarily_unavailable" }), {
+      status: 503,
+      headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+  return new Response(
+    "Back to the Future kann den Gastzugang gerade nicht prüfen. Bitte versuche es in wenigen Minuten erneut.",
+    { status: 503, headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" } },
+  );
+}
+
+function denyApp(request, url) {
+  if (url.pathname.startsWith("/api/") || !isPage(request)) {
+    return new Response(JSON.stringify({ error: "app_access_denied" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+  return new Response("Du hast keine Freigabe mehr für Back to the Future.", {
+    status: 403,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
 const safeNext = (s) => (/^\/(?!\/)/.test(String(s || "")) ? String(s) : "/");
 
 export default async function middleware(request) {
@@ -165,22 +200,25 @@ export default async function middleware(request) {
   if (url.pathname === LOGOUT_PATH) return redirect("/", clearCookie());
   if (OPEN.some((re) => re.test(url.pathname))) return next();
 
-  // Inside RetroMind: the token from the address (the page) or the header (API calls).
+  // Both the embedded token and the normal cookie prove identity only.
+  // The shared guest service must confirm current membership and app access
+  // for every protected request, including API calls.
   const embedded =
     (await readEmbedToken(request.headers.get(EMBED_HEADER))) ||
     (isPage(request) && url.searchParams.get("embed") === "1" ? await readEmbedToken(url.searchParams.get("gt")) : null);
-  if (embedded) return next({ headers: { "Cache-Control": "no-store" } });
-
-  const guest = await readCookie(request.headers.get("cookie"));
+  const guest = embedded || (await readCookie(request.headers.get("cookie")));
   if (!guest) return deny(request, url);
-  if (guest.age > RECHECK_AFTER && isPage(request)) {
-    try {
-      const out = await askRetroMind({ action: "appGuest", email: guest.email });
-      if (!out.guest) return deny(request, url);
-      return next({ headers: { "Set-Cookie": await makeCookie(guest.email) } });
-    } catch {
-      return next(); // RetroMind unreachable: let them in, the next page checks again
-    }
+
+  try {
+    const out = await askRetroMind({ action: "appGuest", email: guest.email });
+    if (!out.guest) return denyApp(request, url);
+  } catch (err) {
+    // An unreachable central guest service is not authorization: fail closed.
+    console.error("guest authorization unavailable", err);
+    return serviceUnavailable(request, url);
   }
-  return next();
+
+  const headers = { "Cache-Control": "no-store" };
+  if (!embedded && guest.age > RECHECK_AFTER) headers["Set-Cookie"] = await makeCookie(guest.email);
+  return next({ headers });
 }
