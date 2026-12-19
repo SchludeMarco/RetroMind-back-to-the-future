@@ -89,6 +89,22 @@ export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "method_not_allowed" });
   const q = String(req.query?.q ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   const f = String(req.query?.f ?? "").trim().slice(0, 200);
+  // TEMP discovery: several searches with retries.
+  if (req.query?.qs) {
+    const out = {};
+    for (const one of String(req.query.qs).split("|").slice(0, 6)) {
+      for (let i = 0; i < 6; i++) {
+        try {
+          out[one] = (await bySearch(one, true)).hits.filter((h) => h.ok).slice(0, 5).map((h) => `${h.file} (${Math.round(h.s)}s)`);
+          break;
+        } catch {
+          await new Promise((r) => setTimeout(r, 1200));
+        }
+      }
+    }
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json(out);
+  }
   // TEMP discovery: videos used in a Wikipedia article.
   if (req.query?.a) {
     const u = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=images&imlimit=500&titles=" + encodeURIComponent(String(req.query.a));
