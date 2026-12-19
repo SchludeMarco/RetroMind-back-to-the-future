@@ -35,7 +35,7 @@ function pickSources(info) {
   return out;
 }
 
-async function find(q) {
+async function find(q, debug) {
   const url =
     "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2" +
     "&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=" +
@@ -44,7 +44,9 @@ async function find(q) {
     "&viextmetadatafilter=LicenseShortName|Artist|ObjectName&viurlwidth=640";
   const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(6000) });
   if (!res.ok) throw new Error(`commons ${res.status}`);
-  const pages = (await res.json())?.query?.pages ?? [];
+  const raw = await res.json();
+  if (debug) return { debug: JSON.stringify(raw).slice(0, 6000) };
+  const pages = raw?.query?.pages ?? [];
   pages.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   for (const p of pages) {
     const info = p.videoinfo?.[0];
@@ -74,7 +76,7 @@ export default async function handler(req, res) {
   const q = String(req.query?.q ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   if (!q) return res.status(400).json({ error: "q_missing" });
   try {
-    const clip = await find(q);
+    const clip = await find(q, req.query?.debug === '1');
     res.setHeader("Cache-Control", "public, max-age=86400");
     res.setHeader("Vercel-CDN-Cache-Control", "max-age=604800, stale-while-revalidate=604800");
     if (!clip) return res.status(404).json({ error: "none" });
