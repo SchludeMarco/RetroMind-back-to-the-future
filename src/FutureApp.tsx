@@ -13,6 +13,7 @@ import './future.css';
 import { EMBEDDED, START_AREA, onRetroMind, tellRetroMind } from './embed';
 import { Header, Hint, Icon, icons } from './ui';
 import { NowScreen, NowTeaser } from './NowScreen';
+import { ThenNowScreen } from './ThenNowScreen';
 import { LANG, LOCALE, setLang, tr } from './i18n';
 import { playJump, playPick, setSoundOn, soundOn } from './jumpSound';
 import { BootScreen } from './BootScreen';
@@ -47,11 +48,11 @@ import {
 // running to the horizon, light streaks on every jump. No film logos,
 // cars or characters: the look is our own.
 
-type Tab = 'jetzt' | 'sprung' | 'fest' | 'vermutung' | 'kapsel';
-const TABS: Tab[] = ['jetzt', 'sprung', 'fest', 'vermutung', 'kapsel'];
+type Tab = 'frueher' | 'jetzt' | 'sprung' | 'fest' | 'vermutung' | 'kapsel';
+const TABS: Tab[] = ['frueher', 'jetzt', 'sprung', 'fest', 'vermutung', 'kapsel'];
 /** Areas RetroMind's older links still ask for (from Horizon). */
 // "jetzt" was Horizon's present; since 2026-12-17 it is "Now" again, as the launch pad.
-const LEGACY: Record<string, Tab> = { heute: 'jetzt', now: 'jetzt', zukunft: 'fest', damals: 'vermutung' };
+const LEGACY: Record<string, Tab> = { heute: 'jetzt', now: 'jetzt', zukunft: 'fest', damals: 'vermutung', then: 'frueher', 'then-now': 'frueher' };
 const JUMPS = [1, 5, 10, 25, 50];
 
 type Feed = ReturnType<typeof useFeed>;
@@ -398,6 +399,7 @@ const DetailSheet: React.FC<
 /* ---------- introduction ---------- */
 const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const steps = [
+    { icon: icons.frueher, title: tr('Then & Now: how far we came', 'Früher & heute: wie weit wir gekommen sind'), text: tr('What used to be hard and is easy today, thanks to AI and new tech. Race then against now, watch videos, see the timeline.', 'Was früher mühsam war und heute leicht geht, dank KI und neuer Technik. Lass früher gegen heute rennen, schau Videos, sieh die Zeitleiste.') },
     { icon: icons.jetzt, title: tr('Now: the launch pad', 'Jetzt: die Startrampe'), text: tr('What is happening right now, with pictures, sound and a voice, and where each story leads. Jump straight into that year.', 'Was gerade passiert, mit Bildern, Ton und Stimme, und wohin jede Meldung führt. Spring direkt in das Jahr.') },
     { icon: icons.sprung, title: tr('Time jump: pick how far', 'Zeitsprung: wähl, wie weit'), text: tr('1, 5, 10, 25 or 50 years ahead. Jump, and see what probably waits there.', '1, 5, 10, 25 oder 50 Jahre nach vorn. Spring, und sieh, was dort wahrscheinlich wartet.') },
     { icon: icons.fest, title: tr('Confirmed: what is already set', 'Steht fest: was schon feststeht'), text: tr('Launches, releases, events with a date, and trends that are clearly coming. Get a calendar reminder.', 'Starts, Releases, Termine mit Datum und Trends, die klar kommen. Hol dir eine Kalender-Erinnerung.') },
@@ -1080,6 +1082,7 @@ export const FutureApp: React.FC = () => {
 
   const nav = useMemo(
     () => [
+      { id: 'frueher' as Tab, label: tr('Then', 'Früher') },
       { id: 'jetzt' as Tab, label: tr('Now', 'Jetzt') },
       { id: 'sprung' as Tab, label: tr('Jump', 'Zeitsprung') },
       { id: 'fest' as Tab, label: tr('Confirmed', 'Steht fest') },
@@ -1099,6 +1102,7 @@ export const FutureApp: React.FC = () => {
     <div className={`bf-app${EMBEDDED ? ' is-embedded' : ''}`}>
       <div className="bf-sky" aria-hidden="true" />
       <main className="bf-main" key={warpKey}>
+        {tab === 'frueher' && <ThenNowScreen onHelp={shared.onHelp} jumpTo={jumpTo} />}
         {tab === 'jetzt' && (
           <NowScreen
             onHelp={shared.onHelp}

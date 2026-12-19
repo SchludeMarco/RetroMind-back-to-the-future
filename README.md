@@ -24,8 +24,18 @@ Akkord und Glockenspiel, Logo und Schriftzug, „Zeitmaschine bereit“. Ein
 Tipp überspringt es; ohne Tonfreigabe des Browsers wartet „Tippen zum
 Starten“.
 
-Fünf Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
+Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
 
+- **Früher & heute:** Was früher mühsam war und heute leicht geht – dank KI
+  und neuer Technik ([`src/ThenNowScreen.tsx`](src/ThenNowScreen.tsx), Inhalte
+  handverlesen in [`src/thenNow.ts`](src/thenNow.ts)). Wählbar, wie weit
+  zurück (10, 20, 30, 50 Jahre) und nach Thema (KI, Alltag, Geld, Freizeit,
+  Gesundheit, Technik). Jede Karte zeigt früher und heute nebeneinander, lässt
+  beide gegeneinander rennen („×450 schneller“), hat bei vielen ein handverlesenes freies
+  Video von Wikimedia Commons ([`api/clip.js`](api/clip.js), mit Urheber und
+  Lizenz) und endet mit „Als Nächstes“ samt **„Sprung nach …“** in die
+  Zeitmaschine. Die **Zeitleiste** stellt alles nach Jahr (mit Jahrzehnten)
+  oder als Rangliste nach Größe des Sprungs auf, mit logarithmischen Balken.
 - **Jetzt (die Startrampe):** Was gerade passiert, als Sprungbrett nach vorn
   ([`src/NowScreen.tsx`](src/NowScreen.tsx), [`api/now.js`](api/now.js)). Der
   Bordcomputer wählt aus den Nachrichten der letzten Tage die 7 wichtigsten
@@ -121,6 +131,8 @@ Umgebungsvariablen (Production), siehe [`.env.example`](.env.example):
 - Zeitkapsel geräteübergreifend speichern (heute nur in diesem Browser).
 
 ### Könnte
+- „Früher & heute“ erweitern: mehr Karten, eigene Vorschläge der Gäste,
+  Videos für die Karten, die noch keins haben.
 - Eigene KI-Bilder je Meldung (z. B. über Vercel AI Gateway oder Gemini
   Bildmodelle), sobald dafür Zugang bzw. Kontingent da ist; heute freie
   Wikipedia-Bilder und eigene Neon-Szenen.
