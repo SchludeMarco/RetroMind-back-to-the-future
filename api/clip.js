@@ -2,7 +2,7 @@
 // "Dazu hätte ich sehr gerne auch Videos"). Only Wikimedia Commons, where
 // every file is free to show, with author and license passed on.
 //
-// GET ?q=search words → { title, page, license, artist, poster?, sources: [{ src, type }] }
+// GET ?f=File:name (hand-picked, preferred) or ?q=search words\n//   → { title, page, license, artist, poster?, duration?, sources: [{ src, type }] }
 //                     or 404 { error: "none" }
 // The app asks only when a guest taps "Video", and Vercel's CDN shares the
 // answer for a week.
@@ -35,49 +35,61 @@ function pickSources(info) {
   return out;
 }
 
-async function find(q, debug) {
-  const url =
-    "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2" +
-    "&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=" +
-    encodeURIComponent(`filetype:video ${q}`) +
-    "&prop=videoinfo&viprop=url|size|mediatype|extmetadata|derivatives" +
-    "&viextmetadatafilter=LicenseShortName|Artist|ObjectName&viurlwidth=640";
+const VI = "&prop=videoinfo&viprop=url|size|mediatype|extmetadata|derivatives&viextmetadatafilter=LicenseShortName|Artist|ObjectName&viurlwidth=640";
+
+async function commons(params) {
+  const url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5" + params + VI;
   const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(6000) });
   if (!res.ok) throw new Error(`commons ${res.status}`);
   const raw = await res.json();
-  const trace = [];
+  // "Search is too busy" and the like: never cache that as "no video".
+  if (raw?.error) throw new Error(`commons ${raw.error.code}`);
   const pages = raw?.query?.pages ?? [];
-  pages.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-  for (const p of pages) {
-    const info = p.videoinfo?.[0];
-    trace.push([p.title, !!info, info && strip(info.extmetadata?.LicenseShortName?.value), info?.duration, info && pickSources(info).length, info && (info.derivatives||[]).map((d) => d.type + ' ' + d.height)]);
-    if (!info) continue;
-    const meta = info.extmetadata || {};
-    const license = strip(meta.LicenseShortName?.value);
-    if (!FREE.test(license)) continue;
-    // Skip very long recordings (whole lectures, raw footage).
-    if (typeof info.duration === "number" && info.duration > 900) continue;
-    const sources = pickSources(info);
-    if (!sources.length) continue;
-    const name = p.title.replace(/^File:/, "");
-    return {
-      title: strip(meta.ObjectName?.value) || name.replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " "),
-      page: `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
-      license,
-      artist: strip(meta.Artist?.value).slice(0, 120),
-      poster: /^https:\/\/upload\.wikimedia\.org\//.test(info.thumburl || "") ? info.thumburl : undefined,
-      sources,
-    };
-  }
-  return debug ? { trace, keys: Object.keys(raw), qk: raw?.query ? Object.keys(raw.query) : null, isArr: Array.isArray(pages), n: pages.length, head: JSON.stringify(raw).slice(0, 400) } : null;
+  return pages.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+}
+
+function toClip(p) {
+  const info = p.videoinfo?.[0];
+  if (!info) return null;
+  const meta = info.extmetadata || {};
+  const license = strip(meta.LicenseShortName?.value);
+  if (!FREE.test(license)) return null;
+  // Skip very long recordings (whole lectures, raw footage).
+  if (typeof info.duration === "number" && info.duration > 900) return null;
+  const sources = pickSources(info);
+  if (!sources.length) return null;
+  const name = p.title.replace(/^File:/, "");
+  return {
+    title: strip(meta.ObjectName?.value) || name.replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " "),
+    page: `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
+    license,
+    artist: strip(meta.Artist?.value).slice(0, 120),
+    poster: /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(info.thumburl || "") ? info.thumburl : undefined,
+    duration: typeof info.duration === "number" ? Math.round(info.duration) : undefined,
+    sources,
+  };
+}
+
+/** A hand-picked file ("File:…"): no search, so it always answers the same. */
+async function byFile(f) {
+  const pages = await commons("&titles=" + encodeURIComponent(f.startsWith("File:") ? f : `File:${f}`));
+  return pages.map(toClip).find(Boolean) ?? null;
+}
+
+/** Search words: the first free, short video. ?list=1 shows all hits (for picking files). */
+async function bySearch(q, list) {
+  const pages = await commons("&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=" + encodeURIComponent(`filetype:video ${q}`));
+  if (list) return { hits: pages.map((p) => ({ file: p.title, ok: !!toClip(p), license: strip(p.videoinfo?.[0]?.extmetadata?.LicenseShortName?.value), s: p.videoinfo?.[0]?.duration })) };
+  return pages.map(toClip).find(Boolean) ?? null;
 }
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "method_not_allowed" });
   const q = String(req.query?.q ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
-  if (!q) return res.status(400).json({ error: "q_missing" });
+  const f = String(req.query?.f ?? "").trim().slice(0, 200);
+  if (!q && !f) return res.status(400).json({ error: "q_missing" });
   try {
-    const clip = await find(q, req.query?.debug === '1');
+    const clip = f ? await byFile(f) : await bySearch(q, req.query?.list === "1");
     res.setHeader("Cache-Control", "public, max-age=86400");
     res.setHeader("Vercel-CDN-Cache-Control", "max-age=604800, stale-while-revalidate=604800");
     if (!clip) return res.status(404).json({ error: "none" });
