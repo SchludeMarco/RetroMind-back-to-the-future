@@ -69,7 +69,7 @@ async function find(q, debug) {
       sources,
     };
   }
-  return debug ? { trace } : null;
+  return debug ? { trace, keys: Object.keys(raw), qk: raw?.query ? Object.keys(raw.query) : null, isArr: Array.isArray(pages), n: pages.length, head: JSON.stringify(raw).slice(0, 400) } : null;
 }
 
 export default async function handler(req, res) {
