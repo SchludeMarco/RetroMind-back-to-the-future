@@ -45,11 +45,12 @@ async function find(q, debug) {
   const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(6000) });
   if (!res.ok) throw new Error(`commons ${res.status}`);
   const raw = await res.json();
-  if (debug) return { debug: JSON.stringify(raw).slice(0, 6000) };
+  const trace = [];
   const pages = raw?.query?.pages ?? [];
   pages.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   for (const p of pages) {
     const info = p.videoinfo?.[0];
+    trace.push([p.title, !!info, info && strip(info.extmetadata?.LicenseShortName?.value), info?.duration, info && pickSources(info).length, info && (info.derivatives||[]).map((d) => d.type + ' ' + d.height)]);
     if (!info) continue;
     const meta = info.extmetadata || {};
     const license = strip(meta.LicenseShortName?.value);
@@ -68,7 +69,7 @@ async function find(q, debug) {
       sources,
     };
   }
-  return null;
+  return debug ? { trace } : null;
 }
 
 export default async function handler(req, res) {
