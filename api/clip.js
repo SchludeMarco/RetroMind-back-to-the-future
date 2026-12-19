@@ -2,7 +2,8 @@
 // "Dazu hätte ich sehr gerne auch Videos"). Only Wikimedia Commons, where
 // every file is free to show, with author and license passed on.
 //
-// GET ?f=File:name (hand-picked, preferred) or ?q=search words\n//   → { title, page, license, artist, poster?, duration?, sources: [{ src, type }] }
+// GET ?f=File:name (hand-picked, preferred) or ?q=search words
+//   → { title, page, license, artist, poster?, duration?, sources: [{ src, type }] }
 //                     or 404 { error: "none" }
 // The app asks only when a guest taps "Video", and Vercel's CDN shares the
 // answer for a week.
@@ -16,15 +17,16 @@ function pickSources(info) {
   // Small transcodes load fast on a phone; mp4 first for Safari, then WebM.
   const small = ders
     .filter((d) => d?.src && /^https:\/\/upload\.wikimedia\.org\//.test(d.src) && (!d.height || d.height <= 540))
-    .filter((d) => /video\/(mp4|webm)/.test(String(d.type)))
+    .filter((d) => /video\/(mp4|webm|quicktime)/.test(String(d.type)))
     .sort((a, b) => {
-      const mp4 = (d) => (/mp4/.test(d.type) ? 0 : 1);
+      // WebM first (plays almost everywhere), then QuickTime for older iPhones.
+      const mp4 = (d) => (/webm/.test(d.type) ? 0 : 1);
       return mp4(a) - mp4(b) || (b.height || 0) - (a.height || 0);
     });
   const seen = new Set();
   const out = [];
   for (const d of small) {
-    const kind = /mp4/.test(d.type) ? "video/mp4" : "video/webm";
+    const kind = /quicktime/.test(d.type) ? "video/quicktime" : /mp4/.test(d.type) ? "video/mp4" : "video/webm";
     if (seen.has(kind)) continue;
     seen.add(kind);
     out.push({ src: d.src, type: kind });
@@ -87,6 +89,14 @@ export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "method_not_allowed" });
   const q = String(req.query?.q ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   const f = String(req.query?.f ?? "").trim().slice(0, 200);
+  // TEMP discovery: videos used in a Wikipedia article.
+  if (req.query?.a) {
+    const u = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=images&imlimit=500&titles=" + encodeURIComponent(String(req.query.a));
+    const r = await (await fetch(u, { headers: { "User-Agent": UA } })).json();
+    const files = (r?.query?.pages?.[0]?.images ?? []).map((i) => i.title).filter((t) => /\.(webm|ogv|mpg|mpeg)$/i.test(t));
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ files });
+  }
   if (!q && !f) return res.status(400).json({ error: "q_missing" });
   try {
     const clip = f ? await byFile(f) : await bySearch(q, req.query?.list === "1");
