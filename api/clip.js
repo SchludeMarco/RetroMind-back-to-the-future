@@ -2,8 +2,9 @@
 // "Dazu hätte ich sehr gerne auch Videos"). Only Wikimedia Commons, where
 // every file is free to show, with author and license passed on.
 //
-// GET ?f=File:name (hand-picked, preferred) or ?q=search words
-//   → { title, page, license, artist, poster?, duration?, sources: [{ src, type }] }
+// The files are hand-picked in src/thenNow.ts (Commons search from Vercel is
+// often "too busy", so the app never searches at runtime).
+// GET ?f=File name → { title, page, license, artist, poster?, duration?, sources: [{ src, type }] }
 //                     or 404 { error: "none" }
 // The app asks only when a guest taps "Video", and Vercel's CDN shares the
 // answer for a week.
@@ -14,7 +15,7 @@ const strip = (s) => String(s ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " "
 
 function pickSources(info) {
   const ders = Array.isArray(info.derivatives) ? info.derivatives : [];
-  // Small transcodes load fast on a phone; mp4 first for Safari, then WebM.
+  // Small transcodes load fast on a phone.
   const small = ders
     .filter((d) => d?.src && /^https:\/\/upload\.wikimedia\.org\//.test(d.src) && (!d.height || d.height <= 540))
     .filter((d) => /video\/(mp4|webm|quicktime)/.test(String(d.type)))
@@ -78,50 +79,18 @@ async function byFile(f) {
   return pages.map(toClip).find(Boolean) ?? null;
 }
 
-/** Search words: the first free, short video. ?list=1 shows all hits (for picking files). */
-async function bySearch(q, list) {
-  const pages = await commons("&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=" + encodeURIComponent(`filetype:video ${q}`));
-  if (list) return { hits: pages.map((p) => ({ file: p.title, ok: !!toClip(p), license: strip(p.videoinfo?.[0]?.extmetadata?.LicenseShortName?.value), s: p.videoinfo?.[0]?.duration })) };
-  return pages.map(toClip).find(Boolean) ?? null;
-}
-
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "method_not_allowed" });
-  const q = String(req.query?.q ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   const f = String(req.query?.f ?? "").trim().slice(0, 200);
-  // TEMP discovery: several searches with retries.
-  if (req.query?.qs) {
-    const out = {};
-    for (const one of String(req.query.qs).split("|").slice(0, 6)) {
-      for (let i = 0; i < 6; i++) {
-        try {
-          out[one] = (await bySearch(one, true)).hits.filter((h) => h.ok).slice(0, 5).map((h) => `${h.file} (${Math.round(h.s)}s)`);
-          break;
-        } catch {
-          await new Promise((r) => setTimeout(r, 1200));
-        }
-      }
-    }
-    res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json(out);
-  }
-  // TEMP discovery: videos used in a Wikipedia article.
-  if (req.query?.a) {
-    const u = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=images&imlimit=500&titles=" + encodeURIComponent(String(req.query.a));
-    const r = await (await fetch(u, { headers: { "User-Agent": UA } })).json();
-    const files = (r?.query?.pages?.[0]?.images ?? []).map((i) => i.title).filter((t) => /\.(webm|ogv|mpg|mpeg)$/i.test(t));
-    res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ files });
-  }
-  if (!q && !f) return res.status(400).json({ error: "q_missing" });
+  if (!f) return res.status(400).json({ error: "f_missing" });
   try {
-    const clip = f ? await byFile(f) : await bySearch(q, req.query?.list === "1");
+    const clip = await byFile(f);
     res.setHeader("Cache-Control", "public, max-age=86400");
     res.setHeader("Vercel-CDN-Cache-Control", "max-age=604800, stale-while-revalidate=604800");
     if (!clip) return res.status(404).json({ error: "none" });
     return res.status(200).json(clip);
   } catch (err) {
-    console.warn("clip failed:", q, String(err));
+    console.warn("clip failed:", f, String(err));
     res.setHeader("Cache-Control", "no-store");
     return res.status(502).json({ error: "upstream" });
   }

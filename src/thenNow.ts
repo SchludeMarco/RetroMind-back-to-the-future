@@ -28,7 +28,7 @@ export interface Leap {
   xWord: Pair;
   next: Pair;
   nextYear: number;
-  /** Search words for a freely licensed video on Wikimedia Commons. */
+  /** A hand-picked, freely licensed video on Wikimedia Commons (file name). */
   clip?: string;
 }
 
@@ -58,7 +58,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Earbuds translate a whole conversation live, both ways.', 'Ohrhörer übersetzen ein ganzes Gespräch live, in beide Richtungen.'],
     nextYear: 2030,
-    clip: 'machine translation smartphone',
+    clip: 'Video of smart glasses – the Rokid Glasses in 2025 (with augmented reality).webm',
   },
   {
     id: 'letter',
@@ -129,7 +129,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Medicines designed mostly by AI reach patients as a matter of course.', 'Medikamente, die größtenteils KI entworfen hat, kommen ganz normal beim Patienten an.'],
     nextYear: 2035,
-    clip: 'protein folding',
+    clip: 'Msmeg1130 rotating structure.webm',
   },
   {
     id: 'homework',
@@ -160,7 +160,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Driverless taxis are a normal sight in big European cities.', 'Fahrerlose Taxis gehören in großen Städten Europas zum Alltag.'],
     nextYear: 2035,
-    clip: 'Waymo self-driving car',
+    clip: 'Self driving cars - EU2016NL.webm',
   },
   {
     id: 'photos',
@@ -175,7 +175,6 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Glasses that capture what you see, when you ask them to.', 'Brillen, die festhalten, was du siehst, wenn du es willst.'],
     nextYear: 2030,
-    clip: '35mm film camera',
   },
   {
     id: 'letter-abroad',
@@ -190,7 +189,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['3D calls that feel like sitting in the same room.', '3D-Anrufe, die sich anfühlen wie im selben Raum.'],
     nextYear: 2032,
-    clip: 'rotary dial telephone',
+    clip: 'Telefon W48 von ca. 1950.webm',
   },
   {
     id: 'lookup',
@@ -219,7 +218,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Drones drop small parcels in your garden within an hour.', 'Drohnen bringen kleine Pakete in einer Stunde in den Garten.'],
     nextYear: 2030,
-    clip: 'delivery drone',
+    clip: 'Home delivery by drone (drone video of package delivery and collection).webm',
   },
   {
     id: 'tickets',
@@ -264,7 +263,6 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Shops without checkouts: take it and walk out, it is paid.', 'Läden ohne Kasse: nehmen, rausgehen, bezahlt.'],
     nextYear: 2030,
-    clip: 'contactless payment',
   },
 
   /* ---------- fun ---------- */
@@ -281,7 +279,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Songs made for you on request, in the style you love.', 'Songs auf Wunsch extra für dich, im Stil, den du liebst.'],
     nextYear: 2030,
-    clip: 'compact cassette',
+    clip: 'Panasonic Stereo Radio Cassette Player RQ-NX60V.webm',
   },
   {
     id: 'movie',
@@ -296,7 +294,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Films you can step into and look around in.', 'Filme, in die du hineingehen und dich umsehen kannst.'],
     nextYear: 2032,
-    clip: 'VHS video cassette',
+    clip: 'VHS in, autoplay, VHS out.webm',
   },
   {
     id: 'lan',
@@ -311,7 +309,6 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Worlds the game builds around you while you play.', 'Welten, die das Spiel um dich herum baut, während du spielst.'],
     nextYear: 2030,
-    clip: 'LAN party',
   },
   {
     id: 'download',
@@ -326,7 +323,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['6G networks, fast enough for live holograms.', '6G-Netze, schnell genug für Live-Hologramme.'],
     nextYear: 2030,
-    clip: 'dial-up modem',
+    clip: '56k-modem-dial-in-server.webm',
   },
 
   /* ---------- health ---------- */
@@ -371,7 +368,7 @@ export const LEAPS: Leap[] = [
     xWord: FASTER,
     next: ['Your genome as a normal part of your medical record.', 'Dein Erbgut als ganz normaler Teil der Patientenakte.'],
     nextYear: 2032,
-    clip: 'DNA sequencing',
+    clip: 'DNA Sequencing - 3D.webm',
   },
   {
     id: 'vaccine',
@@ -416,7 +413,7 @@ export const LEAPS: Leap[] = [
     xWord: ['more flights', 'mehr Flüge'],
     next: ['Fully reusable rockets that fly like airliners.', 'Komplett wiederverwendbare Raketen, die fliegen wie Linienflugzeuge.'],
     nextYear: 2030,
-    clip: 'Falcon 9 booster landing',
+    clip: 'Falcon 9 Flight 99 first stage landing (KSC-20201121-MH-MAT01-0001).webm',
   },
   {
     id: 'storage',
@@ -431,7 +428,7 @@ export const LEAPS: Leap[] = [
     xWord: ['more space', 'mehr Platz'],
     next: ['Data stored in DNA: a whole library in a drop.', 'Daten in DNA gespeichert: eine ganze Bibliothek in einem Tropfen.'],
     nextYear: 2035,
-    clip: 'floppy disk',
+    clip: 'Floppy Disk Drive reading.ogv',
   },
   {
     id: 'solar',
@@ -446,7 +443,6 @@ export const LEAPS: Leap[] = [
     xWord: ['cheaper', 'billiger'],
     next: ['Solar cells printed onto windows, cars and jackets.', 'Solarzellen auf Fenster, Autos und Jacken gedruckt.'],
     nextYear: 2032,
-    clip: 'solar panels installation',
   },
   {
     id: 'light',
@@ -461,7 +457,7 @@ export const LEAPS: Leap[] = [
     xWord: ['less power', 'weniger Strom'],
     next: ['Light that follows the sun’s rhythm in every room, on its own.', 'Licht, das in jedem Raum von selbst dem Rhythmus der Sonne folgt.'],
     nextYear: 2030,
-    clip: 'LED light bulb',
+    clip: 'LED-Lamp bright.ogv',
   },
   {
     id: 'weather',
@@ -476,7 +472,7 @@ export const LEAPS: Leap[] = [
     xWord: ['further ahead', 'weiter voraus'],
     next: ['AI forecasts down to your street, hours ahead, for every shower.', 'KI-Vorhersagen bis auf deine Straße, Stunden voraus, für jeden Schauer.'],
     nextYear: 2028,
-    clip: 'weather satellite',
+    clip: 'NOAA Satellites Help Us Prepare for Severe Weather (NESDIS 2023-03-09 2023 03 09 Preparing for Severe Weather).webm',
   },
 ];
 

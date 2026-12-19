@@ -111,7 +111,7 @@ const ClipBox: React.FC<{ q: string }> = ({ q }) => {
     if (clipCache.has(q)) return;
     let live = true;
     setFailed(false);
-    fetch(`/api/clip?q=${encodeURIComponent(q)}`, { headers: { ...guestHeaders() }, signal: AbortSignal.timeout(12000) })
+    fetch(`/api/clip?f=${encodeURIComponent(q)}`, { headers: { ...guestHeaders() }, signal: AbortSignal.timeout(12000) })
       .then(async (r) => {
         if (r.status === 404) return null;
         if (!r.ok) throw new Error(String(r.status));

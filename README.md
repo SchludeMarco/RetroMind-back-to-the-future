@@ -31,7 +31,7 @@ Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   handverlesen in [`src/thenNow.ts`](src/thenNow.ts)). Wählbar, wie weit
   zurück (10, 20, 30, 50 Jahre) und nach Thema (KI, Alltag, Geld, Freizeit,
   Gesundheit, Technik). Jede Karte zeigt früher und heute nebeneinander, lässt
-  beide gegeneinander rennen („×450 schneller“), hat bei vielen ein freies
+  beide gegeneinander rennen („×450 schneller“), hat bei vielen ein handverlesenes freies
   Video von Wikimedia Commons ([`api/clip.js`](api/clip.js), mit Urheber und
   Lizenz) und endet mit „Als Nächstes“ samt **„Sprung nach …“** in die
   Zeitmaschine. Die **Zeitleiste** stellt alles nach Jahr (mit Jahrzehnten)
@@ -132,7 +132,7 @@ Umgebungsvariablen (Production), siehe [`.env.example`](.env.example):
 
 ### Könnte
 - „Früher & heute“ erweitern: mehr Karten, eigene Vorschläge der Gäste,
-  handverlesene Videos statt Suche auf Wikimedia Commons.
+  Videos für die Karten, die noch keins haben.
 - Eigene KI-Bilder je Meldung (z. B. über Vercel AI Gateway oder Gemini
   Bildmodelle), sobald dafür Zugang bzw. Kontingent da ist; heute freie
   Wikipedia-Bilder und eigene Neon-Szenen.
