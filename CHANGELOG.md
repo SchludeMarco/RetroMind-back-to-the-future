@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **2026-12-20 – Wird in RetroMind vorgeladen (PR #10).** Während der
+  Startbildschirm von RetroMind läuft, lädt Back to the Future seine Dateien
+  schon leise im Hintergrund, eine nach der anderen. Beim Zeitsprung ist die
+  App dann sofort da, und das Handy muss nicht alles auf einmal laden.
+  RetroMind zeigt beim Start an, wie weit das Vorladen ist.
+
 - **2026-12-18 – Startton und Start-Animation (PR #8).** Jeder Start von
   Back to the Future ist jetzt hör- und sichtbar: Eine Neon-Linie flackert
   auf wie ein alter Bildschirm, das Gitter steigt auf, und die zwölf Lichter
