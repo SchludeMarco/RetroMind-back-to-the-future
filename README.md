@@ -24,6 +24,13 @@ Akkord und Glockenspiel, Logo und Schriftzug, „Zeitmaschine bereit“. Ein
 Tipp überspringt es; ohne Tonfreigabe des Browsers wartet „Tippen zum
 Starten“.
 
+**Vorladen aus RetroMind:** Während in RetroMind der Startbildschirm läuft,
+lädt eine unsichtbare Seite ([`/preload.html`](vite.config.ts), beim Build
+erzeugt) die Dateien dieser App nacheinander in den Browser-Cache und meldet
+RetroMind den Fortschritt. Der Zeitsprung öffnet die App danach aus dem
+Cache, ohne dass das Handy alles auf einmal laden muss. Während Animationen
+in RetroMind pausiert das Vorladen.
+
 Fünf Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
 
 - **Jetzt (die Startrampe):** Was gerade passiert, als Sprungbrett nach vorn

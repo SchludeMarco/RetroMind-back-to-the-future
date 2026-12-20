@@ -36,6 +36,9 @@ const OPEN = [
   /^\/(favicon\.ico|robots\.txt|manifest\.webmanifest|apple-touch-icon\.png|icon-[\w-]+\.png)$/,
   // Logos and icons (no personal data); the page inside RetroMind has no cookie for them.
   /^\/[\w-]+\.(webp|png|svg)$/,
+  // The preload page RetroMind loads in a hidden frame (vite.config.ts): only
+  // a list of this app's file names, no personal data, no cookie in the frame.
+  /^\/preload\.html$/,
 ];
 const EMBED_MAX_AGE = 12 * 3600;
 const EMBED_HEADER = "x-tt-guest";
