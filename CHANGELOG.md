@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **2026-12-22 – Live-Nachrichten sind umgezogen (PR #PRNUM).** Das Live-Video
+- **2026-12-22 – Live-Nachrichten sind umgezogen (PR #14).** Das Live-Video
   der Nachrichtensender läuft jetzt in RetroMind, im Wandkalender „Gegenwart“
   in der Stube. In Back to the Future geht es wieder nur nach vorn: „Jetzt“
   zeigt weiter die Meldungen und wohin sie führen, „Erzählen lassen“ spielt
