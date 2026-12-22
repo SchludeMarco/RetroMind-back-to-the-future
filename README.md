@@ -50,6 +50,11 @@ Fünf Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   „Warum das wichtig ist“, „Wohin das führt“, Vorlesen (Stimme des Browsers),
   Glaub ich/Niemals, Zeitkapsel, Quelle und **„Sprung nach …“**: die
   Zeitmaschine startet und springt direkt in das Jahr. **„Sendung starten“**
+  zeigt Live-Video von Nachrichtensendern über deren eigene YouTube-Streams
+  ([`src/LiveCast.tsx`](src/LiveCast.tsx); wer gerade sendet, prüft
+  [`api/live.js`](api/live.js)): Senderwahl, großes Bild quer, darunter die
+  Meldungen mit Blick nach vorn. YouTube lädt erst nach Zustimmung, RetroMinds
+  Musik pausiert solange. **„Erzählen lassen“**
   spielt alle Meldungen wie Nachrichten aus der Zukunft ab: Bild mit langsamer
   Kamerafahrt, Text, Sprecherstimme, Synthie-Teppich darunter, danach der
   Jahreszähler mit Lichtringen und dem Blick nach vorn; Pause, vor, zurück.

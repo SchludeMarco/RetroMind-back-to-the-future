@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **2026-12-22 – „Sendung starten“ zeigt jetzt Live-Video (PR #12).** Du siehst
+  echtes Live-Fernsehen von Nachrichtensendern wie euronews, WELT oder der
+  tagesschau (die sendet auf YouTube nur zeitweise live). Gezeigt wird immer
+  nur, wer gerade wirklich sendet; darunter wechselst du den Sender, „Großes
+  Bild“ füllt quer den ganzen Bildschirm. Unter dem Video stehen die Meldungen
+  mit dem Blick nach vorn. Die Musik aus RetroMind macht solange Pause. Beim
+  ersten Mal fragt die App, ob sie YouTube laden darf. Die bisherige erzählte
+  Sendung gibt es weiter unter „Erzählen lassen“.
+
 - **2026-12-22 – Neues Logo in Metal (PR #11).** Back to the Future gehört
   jetzt auch optisch zur RetroMind-Familie: dieselben Klingenflügel und
   dieselbe Metal-Schrift wie bei RetroMind und RetroMind Gaming, in der Mitte

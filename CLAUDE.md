@@ -13,6 +13,8 @@ launch pad – every story ends in a look ahead you can jump to. Beyond that, no
 "just happened" and no past predictions. Own neon look; no film logos, cars,
 characters or other imagery from the movie. Pictures in "Now" are only free
 Wikipedia/Commons images (pilicense=free) or the own scenes in `src/NowArt.tsx`.
+Video in "Now" is only the news channels' own live streams in YouTube's
+embedded player, after the guest agreed (`src/LiveCast.tsx`).
 
 ## Pull requests: always merge
 
