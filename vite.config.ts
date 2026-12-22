@@ -12,7 +12,7 @@ import react from '@vitejs/plugin-react';
 // animations). The page holds no personal data and is open in middleware.js.
 
 // Pictures from public/ that the app shows (src/*.tsx).
-const PUBLIC_FILES = ['/bttf-logo.png', '/retromind-icon.webp'];
+const PUBLIC_FILES = ['/bttf-emblem-metal.webp', '/bttf-name-metal.webp', '/bttf-logo-metal.webp', '/retromind-emblem-metal.webp'];
 
 function preloadPage(): Plugin {
   return {

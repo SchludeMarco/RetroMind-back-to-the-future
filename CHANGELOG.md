@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **2026-12-22 – Neues Logo in Metal (PR #11).** Back to the Future gehört
+  jetzt auch optisch zur RetroMind-Familie: dieselben Klingenflügel und
+  dieselbe Metal-Schrift wie bei RetroMind und RetroMind Gaming, in der Mitte
+  schlägt ein Blitz durch ein Zeitportal. Beim Start springt das Emblem aus
+  dem Lichterring, und der Schriftzug flackert von links nach rechts herein.
+  Auch das App-Symbol ist neu.
+
 - **2026-12-20 – Wird in RetroMind vorgeladen (PR #10).** Während der
   Startbildschirm von RetroMind läuft, lädt Back to the Future seine Dateien
   schon leise im Hintergrund, eine nach der anderen. Beim Zeitsprung ist die

@@ -20,9 +20,14 @@ eigenen Start-Animation und einem Startton
 ([`src/BootScreen.tsx`](src/BootScreen.tsx),
 [`src/bootSound.ts`](src/bootSound.ts)): Neon-Linie, ein Ring aus zwölf
 Lichtern geht mit steigenden Pieptönen an, Zündung mit Blitz, Druckwelle,
-Akkord und Glockenspiel, Logo und Schriftzug, „Zeitmaschine bereit“. Ein
+Akkord und Glockenspiel, Emblem und Metal-Schriftzug, „Zeitmaschine bereit“. Ein
 Tipp überspringt es; ohne Tonfreigabe des Browsers wartet „Tippen zum
 Starten“.
+
+**Metal-Logo:** das Geschwister-Logo zu RetroMind und RetroMind Gaming:
+dieselben Klingenflügel und dieselbe Schrift, in der Mitte ein Blitz, der durch
+ein Zeitportal schlägt. Eigener Entwurf, ohne Anleihen beim Filmlogo;
+Vektor-Vorlagen in [`docs/logo/`](docs/logo/).
 
 **Vorladen aus RetroMind:** Während in RetroMind der Startbildschirm läuft,
 lädt eine unsichtbare Seite ([`/preload.html`](vite.config.ts), beim Build
@@ -137,4 +142,3 @@ Umgebungsvariablen (Production), siehe [`.env.example`](.env.example):
   Vermutungen als kleine Meldung in RetroMind.
 - „Zukunfts-Duell“ mit RetroMind Gaming: wer liegt mit seinen Kapseln öfter
   richtig, als Highscore.
-- Eigenes Pixel-Logo im RetroMind-Stil (wie bei Horizon per ChatGPT).

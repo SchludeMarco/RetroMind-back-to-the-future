@@ -48,7 +48,7 @@ export const Header: React.FC<{ title: string; chip?: string; onHelp: () => void
         // Inside RetroMind: back into RetroMind with the reverse jump.
         <button type="button" className="bf-back" onClick={() => tellRetroMind({ type: 'rm-tt:close' })}>
           <Icon d={icons.back} size={14} />
-          <img src="/retromind-icon.webp" alt="" width={18} height={18} />
+          <img src="/retromind-emblem-metal.webp" alt="" width={20} height={20} />
           RetroMind
         </button>
       ) : (
@@ -57,7 +57,10 @@ export const Header: React.FC<{ title: string; chip?: string; onHelp: () => void
           RetroMind
         </a>
       )}
-      <span className="bf-brand">Back to the Future</span>
+      <span className="bf-brand-row">
+        <img src="/bttf-emblem-metal.webp" alt="" width={30} height={30} />
+        <span className="bf-brand">Back to the Future</span>
+      </span>
       <h1>{title}</h1>
     </div>
     <div className="bf-header-side">
