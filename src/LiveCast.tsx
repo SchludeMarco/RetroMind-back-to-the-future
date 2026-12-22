@@ -14,37 +14,34 @@ import { Icon, icons } from './ui';
 // music pauses meanwhile. Below the picture stand today's stories with the
 // look ahead, so the live picture stays a launch pad into the future.
 
-export type Station = { id: string; name: string; video: string; title: string };
+export type Station = {
+  id: string;
+  name: string;
+  /** The channel on YouTube: its player finds what is live there by itself. */
+  channel: string;
+  /** Its round-the-clock stream, where that has kept the same address for long. */
+  video?: string;
+};
 
-/** The channels that are live now; null while asking. */
-export function useStations(): { stations: Station[] | null; reload: () => void; stale: () => boolean } {
-  const at = useRef(0);
-  const [stations, setStations] = useState<Station[] | null>(null);
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    let gone = false;
-    fetch(`/api/live?lang=${LANG}`, { headers: guestHeaders() })
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((d) => {
-        if (gone) return;
-        at.current = Date.now();
-        setStations(Array.isArray(d?.stations) ? d.stations : []);
-      });
-    return () => {
-      gone = true;
-    };
-  }, [n]);
-  return {
-    stations,
-    // Live streams end: ask again after a while, and when nothing was found.
-    stale: () => !!stations && (!stations.length || Date.now() - at.current > 15 * 60_000),
-    reload: () => {
-      setStations(null);
-      setN((v) => v + 1);
-    },
-  };
-}
+// No server asks YouTube who is live (Marco's phone got an empty list on
+// 2026-12-22: YouTube takes our server for a bot at times). The player itself
+// says when a stream can't be shown; then the next one takes over.
+// tagesschau and phoenix are live on YouTube only at times.
+export const STATIONS: Station[] = tr<Station[]>(
+  [
+    { id: 'dw', name: 'DW News', channel: 'UCknLrEdhRCp1aegoMqRaCZg', video: 'LuKwFajn37U' },
+    { id: 'aljazeera', name: 'Al Jazeera', channel: 'UCNye-wNBqNL5ZzHSJj3l8Bg', video: 'gCNeDWCI0vo' },
+    { id: 'sky', name: 'Sky News', channel: 'UCoMdktPbSTixAyNGwb-UYkQ' },
+    { id: 'euronews', name: 'euronews', channel: 'UCSrZ3UV4jOidv8ppoVuvW9Q', video: 'pykpO5kQJ98' },
+  ],
+  [
+    { id: 'euronews', name: 'euronews', channel: 'UCACdxU3VrJIJc7ujxtHWs1w', video: 'CQ3KsEbsYHs' },
+    { id: 'welt', name: 'WELT', channel: 'UCZMsvbAhhRblVGXmEXW8TSA' },
+    { id: 'dw', name: 'DW (English)', channel: 'UCknLrEdhRCp1aegoMqRaCZg', video: 'LuKwFajn37U' },
+    { id: 'tagesschau', name: 'tagesschau', channel: 'UC5NOEUbkLheQcaaRldYW5GA' },
+    { id: 'phoenix', name: 'phoenix', channel: 'UCwyiPnNlT8UABRmGmU0T9jg' },
+  ]
+);
 
 // YouTube only loads after the guest has agreed once in this browser.
 const OK_KEY = 'bf.youtube';
@@ -67,13 +64,18 @@ const write = (k: string, v: string) => {
 
 const YT = 'https://www.youtube-nocookie.com';
 
-/** YouTube's player; onFail when YouTube says the stream can't be shown here. */
-const Player: React.FC<{ station: Station; onFail: () => void }> = ({ station, onFail }) => {
+/** YouTube's player; onFail (with YouTube's error number) when nothing of the channel can be shown here. */
+const Player: React.FC<{ station: Station; onFail: (code: number) => void }> = ({ station, onFail }) => {
   const frame = useRef<HTMLIFrameElement>(null);
   const fail = useRef(onFail);
   fail.current = onFail;
+  // First the known stream, then whatever the channel has live.
+  const paths = [...(station.video ? [`${station.video}?`] : []), `live_stream?channel=${station.channel}&`];
+  const [n, setN] = useState(0);
+  const last = n >= paths.length - 1;
   useEffect(() => {
     let heard = false;
+    let done = false;
     const hello = () => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: station.id, channel: 'widget' }), YT);
     const t = window.setInterval(() => (heard ? window.clearInterval(t) : hello()), 500);
     const onMessage = (e: MessageEvent) => {
@@ -81,7 +83,10 @@ const Player: React.FC<{ station: Station; onFail: () => void }> = ({ station, o
       try {
         const d = JSON.parse(e.data);
         heard = true;
-        if (d.event === 'onError') fail.current();
+        if (d.event !== 'onError' || done) return;
+        done = true;
+        if (last) fail.current(Number(d.info) || 0);
+        else setN((v) => v + 1);
       } catch {
         /* not for us */
       }
@@ -91,29 +96,27 @@ const Player: React.FC<{ station: Station; onFail: () => void }> = ({ station, o
       window.clearInterval(t);
       window.removeEventListener('message', onMessage);
     };
-  }, [station.id]);
-  const src = `${YT}/embed/${encodeURIComponent(station.video)}?autoplay=1&mute=${soundOn() ? 0 : 1}&playsinline=1&rel=0&fs=0&enablejsapi=1&hl=${LANG}&origin=${encodeURIComponent(window.location.origin)}`;
-  return <iframe ref={frame} src={src} title={`${station.name}: ${station.title}`} allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />;
+  }, [station.id, last]);
+  const src = `${YT}/embed/${paths[n]}autoplay=1&mute=${soundOn() ? 0 : 1}&playsinline=1&rel=0&fs=0&enablejsapi=1&hl=${LANG}&origin=${encodeURIComponent(window.location.origin)}`;
+  return <iframe key={n} ref={frame} src={src} title={`${station.name} live`} allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />;
 };
 
 export const LiveCast: React.FC<{
-  stations: Station[] | null;
-  reload: () => void;
   stories: NowStory[];
   jumpTo: (year: number) => void;
   /** Switch to the told overview (NowScreen's Broadcast). */
   onOverview: () => void;
   onClose: () => void;
-}> = ({ stations, reload, stories, jumpTo, onOverview, onClose }) => {
+}> = ({ stories, jumpTo, onOverview, onClose }) => {
   const [ok, setOk] = useState(() => read(OK_KEY) === '1');
   const [picked, setPicked] = useState(() => read(STATION_KEY));
-  const [failed, setFailed] = useState<string[]>([]);
+  const [failed, setFailed] = useState<{ id: string; name: string; code: number }[]>([]);
   const [big, setBig] = useState(false);
   const closeFn = useRef(onClose);
   closeFn.current = onClose;
   const thisYear = new Date().getFullYear();
 
-  const usable = (stations ?? []).filter((s) => !failed.includes(s.id));
+  const usable = STATIONS.filter((s) => !failed.some((f) => f.id === s.id));
   const station = usable.find((s) => s.id === picked) ?? usable[0];
   const playing = ok && !!station;
 
@@ -168,30 +171,22 @@ export const LiveCast: React.FC<{
         )}
         <div className="bf-live-screen">
           {playing ? (
-            <Player key={station.video} station={station} onFail={() => setFailed((f) => [...f, station.id])} />
-          ) : stations === null ? (
-            <div className="bf-live-note" aria-busy="true">
-              <div className="bf-tuning" aria-hidden="true">
-                {Array.from({ length: 24 }, (_, k) => (
-                  <i key={k} style={{ '--k': k } as React.CSSProperties} />
-                ))}
-              </div>
-              <p>{tr('Looking for live channels …', 'Suche Live-Sender …')}</p>
-            </div>
+            <Player key={station.id} station={station} onFail={(code) => setFailed((f) => [...f, { id: station.id, name: station.name, code }])} />
           ) : !station ? (
             <div className="bf-live-note">
-              <p>{tr('No channel can be reached right now.', 'Gerade ist kein Sender erreichbar.')}</p>
+              <p>{tr('YouTube is not showing the live pictures here right now.', 'YouTube zeigt die Live-Bilder hier gerade nicht.')}</p>
+              <p className="bf-mono bf-small">{failed.map((f) => `${f.name} ${f.code}`).join(' · ')}</p>
               <button
                 type="button"
                 className="bf-btn"
-                onClick={() => {
-                  setFailed([]);
-                  reload();
-                }}
+                onClick={() => setFailed([])}
               >
                 <Icon d={icons.reload} size={16} />
                 {tr('Try again', 'Nochmal versuchen')}
               </button>
+              <a href={`https://www.youtube.com/channel/${STATIONS[0].channel}/live`} target="_blank" rel="noopener noreferrer">
+                {tr(`Open ${STATIONS[0].name} on YouTube`, `${STATIONS[0].name} auf YouTube öffnen`)}
+              </a>
             </div>
           ) : (
             <div className="bf-live-note">
@@ -228,11 +223,15 @@ export const LiveCast: React.FC<{
           ))}
         </div>
       )}
-      {playing && station.title && <p className="bf-muted bf-small">{station.title}</p>}
+      {playing && failed.length > 0 && (
+        <p className="bf-muted bf-small" role="status">
+          {tr(`Not live here right now: ${failed.map((f) => f.name).join(', ')}.`, `Hier gerade nicht live: ${failed.map((f) => f.name).join(', ')}.`)}
+        </p>
+      )}
 
       {stories.length > 0 && (
         <section className="bf-live-next">
-          <h2>{tr('And where does it lead?', 'Und wohin führt das?')}</h2>
+          <h2>{stories.some((s) => s.next) ? tr('And where does it lead?', 'Und wohin führt das?') : tr('In the news right now', 'Gerade in den Nachrichten')}</h2>
           {stories.map((s) => (
             <details key={s.id}>
               <summary>

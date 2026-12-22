@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **2026-12-22 – Live-Sendung: „Kein Sender erreichbar“ behoben (PR #13).**
+  Die Sender werden jetzt direkt vom YouTube-Player auf deinem Gerät geladen,
+  ohne Umweg über unseren Server, den YouTube zeitweise abgewiesen hat. Ist
+  ein Sender gerade nicht live, springt der nächste ein, und die App sagt dir,
+  welcher fehlt.
+
 - **2026-12-22 – „Sendung starten“ zeigt jetzt Live-Video (PR #12).** Du siehst
   echtes Live-Fernsehen von Nachrichtensendern wie euronews, WELT oder der
   tagesschau (die sendet auf YouTube nur zeitweise live). Gezeigt wird immer
