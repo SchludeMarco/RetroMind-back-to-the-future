@@ -408,8 +408,9 @@ const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     <div className="bf-sheet-back" role="dialog" aria-modal="true" aria-labelledby="bf-intro-title">
       <div className="bf-sheet">
         <div className="bf-sheet-head">
-          <img className="bf-sheet-logo" src="/bttf-logo.png" alt="" width={160} height={160} />
-          <h2 id="bf-intro-title">Back to the Future</h2>
+          <h2 id="bf-intro-title">
+            <img className="bf-sheet-logo" src="/bttf-logo-metal.webp" alt="Back to the Future" width={960} height={647} />
+          </h2>
           <p className="bf-muted bf-small">{tr('Only forward from here. Today is the launch pad, everything else is tomorrow.', 'Ab hier nur noch nach vorn. Das Heute ist die Startrampe, alles andere ist morgen.')}</p>
         </div>
         <ol className="bf-steps">
