@@ -75,7 +75,7 @@ try {
   parentOrigin = PARENT_ORIGINS[0];
 }
 
-export type ToRetroMind = { type: 'rm-tt:ready' } | { type: 'rm-tt:close' } | { type: 'rm-tt:expired' } | { type: 'rm-tt:area'; area: string };
+export type ToRetroMind = { type: 'rm-tt:ready' } | { type: 'rm-tt:close' } | { type: 'rm-tt:expired' } | { type: 'rm-tt:area'; area: string } | { type: 'rm-tt:music'; hold: boolean };
 
 /** Tells RetroMind something (only when running inside it). */
 export function tellRetroMind(msg: ToRetroMind) {
@@ -89,7 +89,7 @@ export function tellRetroMind(msg: ToRetroMind) {
 
 // rm-tt:shown – RetroMind has just faded this app in (each time it opens);
 // the start animation and sound run then (src/BootScreen.tsx).
-export type FromRetroMind = { type: 'rm-tt:go'; area?: string } | { type: 'rm-tt:theme'; theme: string } | { type: 'rm-tt:shown' };
+export type FromRetroMind = { type: 'rm-tt:go'; area?: string } | { type: 'rm-tt:theme'; theme: string } | { type: 'rm-tt:shown' } | { type: 'rm-tt:hidden' };
 
 /** Listens to RetroMind (only messages from RetroMind's own address). */
 export function onRetroMind(fn: (msg: FromRetroMind) => void): () => void {
