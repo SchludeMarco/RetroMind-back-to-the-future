@@ -5,7 +5,7 @@ import { NowArt, catColor } from './NowArt';
 import { blip, bridge, canSpeak, speak, startPad, stopSpeaking, tuneIn } from './nowSound';
 import { playPick, soundOn } from './jumpSound';
 import { daysUntil, isoDay, type Bet, type FeedEntry, type NowCat, type NowStory, useNow } from './store';
-import { LiveCast, useStations } from './LiveCast';
+import { LiveCast, STATIONS } from './LiveCast';
 import { Header, Hint, Icon, icons } from './ui';
 
 // "Now" (Marco, 2026-12-17: "die aktuellen Ereignisse sollten näher
@@ -494,7 +494,6 @@ export const NowScreen: React.FC<{
   const stories = n.now?.stories ?? [];
   const [open, setOpen] = useState<NowStory | null>(null);
   const [cast, setCast] = useState<'live' | 'told' | null>(null);
-  const live = useStations();
   const [cat, setCat] = useState<NowCat | 'all'>('all');
 
   // The radio tunes into today when the area opens (once per visit).
@@ -525,7 +524,6 @@ export const NowScreen: React.FC<{
         className="bf-cast-start"
         onClick={() => {
           playPick('tab');
-          if (live.stale()) live.reload();
           setCast('live');
         }}
       >
@@ -537,9 +535,8 @@ export const NowScreen: React.FC<{
         <span>
           <strong>{tr('Start broadcast', 'Sendung starten')}</strong>
           <span className="bf-small">
-            {live.stations?.length
-              ? tr(`Live news on video: ${live.stations.map((s) => s.name).join(', ')}`, `Live-Nachrichten im Video: ${live.stations.map((s) => s.name).join(', ')}`)
-              : tr('Live news on video', 'Live-Nachrichten im Video')}
+            {tr('Live news on video: ', 'Live-Nachrichten im Video: ')}
+            {STATIONS.slice(0, 3).map((s) => s.name).join(', ')} …
           </span>
         </span>
         <Icon d={icons.play} size={22} />
@@ -627,7 +624,7 @@ export const NowScreen: React.FC<{
           onClose={() => setOpen(null)}
         />
       )}
-      {cast === 'live' && <LiveCast stations={live.stations} reload={live.reload} stories={stories} jumpTo={jumpTo} onOverview={() => setCast('told')} onClose={() => setCast(null)} />}
+      {cast === 'live' && <LiveCast stories={stories} jumpTo={jumpTo} onOverview={() => setCast('told')} onClose={() => setCast(null)} />}
       {cast === 'told' && <Broadcast stories={stories} jumpTo={jumpTo} onClose={() => setCast(null)} />}
     </>
   );
