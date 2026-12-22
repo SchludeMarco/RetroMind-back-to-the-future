@@ -43,18 +43,13 @@ Fünf Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   Bordcomputer wählt aus den Nachrichten der letzten Tage die 7 wichtigsten
   Meldungen (bunt gemischt), erzählt sie nur nach dem Material nach und sagt
   zu jeder, wohin sie wahrscheinlich führt – mit Jahr und Prozent. Oben ein
-  LIVE-Laufband, Themenfilter, jede Meldung mit Bild: ein freies Bild aus
+  JETZT-Laufband, Themenfilter, jede Meldung mit Bild: ein freies Bild aus
   Wikipedia (nur frei lizenziert, mit Nachweis) oder eine eigene animierte
   Neon-Szene je Thema ([`src/NowArt.tsx`](src/NowArt.tsx)). Eine
   Lichtbrücke läuft von HEUTE ins Zieljahr. Antippen öffnet die Meldung mit
   „Warum das wichtig ist“, „Wohin das führt“, Vorlesen (Stimme des Browsers),
   Glaub ich/Niemals, Zeitkapsel, Quelle und **„Sprung nach …“**: die
-  Zeitmaschine startet und springt direkt in das Jahr. **„Sendung starten“**
-  zeigt Live-Video von Nachrichtensendern über deren eigene YouTube-Streams
-  ([`src/LiveCast.tsx`](src/LiveCast.tsx)); meldet der Player, dass ein Sender
-  gerade nicht live ist, übernimmt der nächste: Senderwahl, großes Bild quer, darunter die
-  Meldungen mit Blick nach vorn. YouTube lädt erst nach Zustimmung, RetroMinds
-  Musik pausiert solange. **„Erzählen lassen“**
+  Zeitmaschine startet und springt direkt in das Jahr. **„Erzählen lassen“**
   spielt alle Meldungen wie Nachrichten aus der Zukunft ab: Bild mit langsamer
   Kamerafahrt, Text, Sprecherstimme, Synthie-Teppich darunter, danach der
   Jahreszähler mit Lichtringen und dem Blick nach vorn; Pause, vor, zurück.
