@@ -115,7 +115,8 @@ const ClipBox: React.FC<{ q: string }> = ({ q }) => {
       .then(async (r) => {
         if (r.status === 404) return null;
         if (!r.ok) throw new Error(String(r.status));
-        return (await r.json()) as Clip;
+        const c = (await r.json()) as Clip;
+        return c?.sources?.length ? c : null;
       })
       .then((c) => {
         clipCache.set(q, c);
