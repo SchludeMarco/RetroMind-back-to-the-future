@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **2026-12-19 – Neu: „Früher & heute“ (PR #9).** Ein sechster Bereich ganz
+- **2026-12-23 – Neu: „Früher & heute“ (PR #9).** Ein sechster Bereich ganz
   links zeigt, was früher schwer war und heute ganz leicht geht – durch KI
   und neue Technik: Speisekarte im Ausland lesen, eigene App bauen, altes
   Foto retten, Geld überweisen, Erbgut entschlüsseln, Rakete nochmal fliegen
@@ -14,6 +14,50 @@
   Nächstes“ sagt, wohin es geht, und „Sprung nach …“ startet die
   Zeitmaschine in dieses Jahr. Die Zeitleiste stellt alle Sprünge nach Jahr
   oder als Rangliste nach Größe auf.
+
+- **2026-12-23 – Der Zeitsprung lässt sich Zeit (PR #5).** Der Sprung
+  dauert jetzt rund 7 statt 3 Sekunden und zeigt mehr: Beim Aufladen füllt
+  sich eine Energieanzeige und der Bordcomputer meldet Schritt für Schritt
+  „Systeme fahren hoch“, „Energie wird gebündelt“, „Kurs gesetzt“. Im Tunnel
+  läuft der Zähler durch jedes einzelne Jahr – langsam los, rasend in der
+  Mitte, bremsend vor dem Ziel –, dazu Tempo, verbleibende Jahre und die
+  Ereignisse der Jahre, an denen du gerade vorbeifliegst. Auch „Zurück ins
+  Heute“ ist jetzt ein richtiger Rücksprung: dieselbe Animation, rückwärts
+  und in Türkis.
+
+- **2026-12-22 – Live-Nachrichten sind umgezogen (PR #14).** Das Live-Video
+  der Nachrichtensender läuft jetzt in RetroMind, im Wandkalender „Gegenwart“
+  in der Stube. In Back to the Future geht es wieder nur nach vorn: „Jetzt“
+  zeigt weiter die Meldungen und wohin sie führen, „Erzählen lassen“ spielt
+  sie ab.
+
+- **2026-12-22 – Live-Sendung: „Kein Sender erreichbar“ behoben (PR #13).**
+  Die Sender werden jetzt direkt vom YouTube-Player auf deinem Gerät geladen,
+  ohne Umweg über unseren Server, den YouTube zeitweise abgewiesen hat. Ist
+  ein Sender gerade nicht live, springt der nächste ein, und die App sagt dir,
+  welcher fehlt.
+
+- **2026-12-22 – „Sendung starten“ zeigt jetzt Live-Video (PR #12).** Du siehst
+  echtes Live-Fernsehen von Nachrichtensendern wie euronews, WELT oder der
+  tagesschau (die sendet auf YouTube nur zeitweise live). Gezeigt wird immer
+  nur, wer gerade wirklich sendet; darunter wechselst du den Sender, „Großes
+  Bild“ füllt quer den ganzen Bildschirm. Unter dem Video stehen die Meldungen
+  mit dem Blick nach vorn. Die Musik aus RetroMind macht solange Pause. Beim
+  ersten Mal fragt die App, ob sie YouTube laden darf. Die bisherige erzählte
+  Sendung gibt es weiter unter „Erzählen lassen“.
+
+- **2026-12-22 – Neues Logo in Metal (PR #11).** Back to the Future gehört
+  jetzt auch optisch zur RetroMind-Familie: dieselben Klingenflügel und
+  dieselbe Metal-Schrift wie bei RetroMind und RetroMind Gaming, in der Mitte
+  schlägt ein Blitz durch ein Zeitportal. Beim Start springt das Emblem aus
+  dem Lichterring, und der Schriftzug flackert von links nach rechts herein.
+  Auch das App-Symbol ist neu.
+
+- **2026-12-20 – Wird in RetroMind vorgeladen (PR #10).** Während der
+  Startbildschirm von RetroMind läuft, lädt Back to the Future seine Dateien
+  schon leise im Hintergrund, eine nach der anderen. Beim Zeitsprung ist die
+  App dann sofort da, und das Handy muss nicht alles auf einmal laden.
+  RetroMind zeigt beim Start an, wie weit das Vorladen ist.
 
 - **2026-12-18 – Startton und Start-Animation (PR #8).** Jeder Start von
   Back to the Future ist jetzt hör- und sichtbar: Eine Neon-Linie flackert

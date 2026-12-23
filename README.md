@@ -20,9 +20,21 @@ eigenen Start-Animation und einem Startton
 ([`src/BootScreen.tsx`](src/BootScreen.tsx),
 [`src/bootSound.ts`](src/bootSound.ts)): Neon-Linie, ein Ring aus zwölf
 Lichtern geht mit steigenden Pieptönen an, Zündung mit Blitz, Druckwelle,
-Akkord und Glockenspiel, Logo und Schriftzug, „Zeitmaschine bereit“. Ein
+Akkord und Glockenspiel, Emblem und Metal-Schriftzug, „Zeitmaschine bereit“. Ein
 Tipp überspringt es; ohne Tonfreigabe des Browsers wartet „Tippen zum
 Starten“.
+
+**Metal-Logo:** das Geschwister-Logo zu RetroMind und RetroMind Gaming:
+dieselben Klingenflügel und dieselbe Schrift, in der Mitte ein Blitz, der durch
+ein Zeitportal schlägt. Eigener Entwurf, ohne Anleihen beim Filmlogo;
+Vektor-Vorlagen in [`docs/logo/`](docs/logo/).
+
+**Vorladen aus RetroMind:** Während in RetroMind der Startbildschirm läuft,
+lädt eine unsichtbare Seite ([`/preload.html`](vite.config.ts), beim Build
+erzeugt) die Dateien dieser App nacheinander in den Browser-Cache und meldet
+RetroMind den Fortschritt. Der Zeitsprung öffnet die App danach aus dem
+Cache, ohne dass das Handy alles auf einmal laden muss. Während Animationen
+in RetroMind pausiert das Vorladen.
 
 Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
 
@@ -41,13 +53,13 @@ Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   Bordcomputer wählt aus den Nachrichten der letzten Tage die 7 wichtigsten
   Meldungen (bunt gemischt), erzählt sie nur nach dem Material nach und sagt
   zu jeder, wohin sie wahrscheinlich führt – mit Jahr und Prozent. Oben ein
-  LIVE-Laufband, Themenfilter, jede Meldung mit Bild: ein freies Bild aus
+  JETZT-Laufband, Themenfilter, jede Meldung mit Bild: ein freies Bild aus
   Wikipedia (nur frei lizenziert, mit Nachweis) oder eine eigene animierte
   Neon-Szene je Thema ([`src/NowArt.tsx`](src/NowArt.tsx)). Eine
   Lichtbrücke läuft von HEUTE ins Zieljahr. Antippen öffnet die Meldung mit
   „Warum das wichtig ist“, „Wohin das führt“, Vorlesen (Stimme des Browsers),
   Glaub ich/Niemals, Zeitkapsel, Quelle und **„Sprung nach …“**: die
-  Zeitmaschine startet und springt direkt in das Jahr. **„Sendung starten“**
+  Zeitmaschine startet und springt direkt in das Jahr. **„Erzählen lassen“**
   spielt alle Meldungen wie Nachrichten aus der Zukunft ab: Bild mit langsamer
   Kamerafahrt, Text, Sprecherstimme, Synthie-Teppich darunter, danach der
   Jahreszähler mit Lichtringen und dem Blick nach vorn; Pause, vor, zurück.
@@ -57,8 +69,13 @@ Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   führt nach „Jetzt“. Ohne KI gibt es die Schlagzeilen, wie sie sind.
 
 - **Zeitsprung:** Wähle +1, +5, +10, +25 oder +50 Jahre und spring. Die
-  Maschine lädt, ein Zeittunnel füllt den ganzen Bildschirm (Lichtringe,
-  Funken, der Jahreszähler rast hoch), ein Blitz – und du bist da. Dazu ein
+  Maschine lädt in Ruhe (Energieanzeige und Bordmeldungen: Systeme, Energie,
+  Kurs), ein Zeittunnel füllt den ganzen Bildschirm (Sterne, Lichtringe,
+  Funken), der Jahreszähler läuft Jahr für Jahr – langsam los, schnell in der
+  Mitte, bremsend vor dem Ziel – mit Tempoanzeige und den Ereignissen der
+  Jahre, die gerade vorbeiziehen, dann ein Blitz – und du bist da. Etwa 7
+  Sekunden. „Zurück ins Heute“ ist ein eigener Rücksprung mit derselben
+  Animation, rückwärts und in Türkis. Dazu ein
   eigener Sound (Aufladen, Rauschen, Doppelknall bei der Ankunft), in der
   Maschine mit „Sound an/aus“ abschaltbar ([`src/jumpSound.ts`](src/jumpSound.ts)). Darunter steht, was dort wahrscheinlich wartet; von
   dort springst du weiter oder zurück ins Heute. Darunter „Dein nächster
@@ -142,4 +159,3 @@ Umgebungsvariablen (Production), siehe [`.env.example`](.env.example):
   Vermutungen als kleine Meldung in RetroMind.
 - „Zukunfts-Duell“ mit RetroMind Gaming: wer liegt mit seinen Kapseln öfter
   richtig, als Highscore.
-- Eigenes Pixel-Logo im RetroMind-Stil (wie bei Horizon per ChatGPT).

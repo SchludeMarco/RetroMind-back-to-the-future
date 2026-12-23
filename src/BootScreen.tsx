@@ -4,7 +4,7 @@
 //   2. twelve lights of a ring around the logo switch on one by one, each
 //      with a rising blip (src/bootSound.ts)
 //   3. ignition: white flash, shockwave, the ring turns cyan and spins, the
-//      logo pops in, the name glitches in letter by letter, "Time machine
+//      logo pops in, the metal name flickers in from left to right, "Time machine
 //      ready" and the year
 //   4. the whole screen rushes towards you and fades into the app
 // A tap skips it. Inside RetroMind it waits until RetroMind has faded the app
@@ -23,7 +23,6 @@ type Stage = 'standby' | 'gate' | 'run' | 'out';
 const RUN_MS = 2300;
 const CALM_RUN_MS = 1500;
 const OUT_MS = 450;
-const NAME = 'BACK TO THE FUTURE';
 
 /** The ring: twelve arc segments on a circle of radius 46 in a 100 × 100 box. */
 function segments(): string[] {
@@ -110,14 +109,10 @@ export const BootScreen: React.FC<{
           ))}
         </svg>
         <span className="bf-boot-wave" />
-        <img className="bf-boot-logo" src="/bttf-logo.png" alt="" width={120} height={120} />
+        <img className="bf-boot-logo" src="/bttf-emblem-metal.webp" alt="" width={256} height={256} />
       </div>
       <div className="bf-boot-name" aria-hidden="true">
-        {NAME.split('').map((ch, i) => (
-          <span key={i} style={{ '--i': i } as React.CSSProperties}>
-            {ch === ' ' ? '\u00a0' : ch}
-          </span>
-        ))}
+        <img src="/bttf-name-metal.webp" alt="" width={880} height={280} />
       </div>
       <p className="bf-boot-sub bf-mono" role="status">
         {stage === 'gate' ? tr('Sound is waiting for you', 'Der Ton wartet auf dich') : tr(`Time machine ready · ${year} → ∞`, `Zeitmaschine bereit · ${year} → ∞`)}

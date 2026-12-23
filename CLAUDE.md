@@ -13,6 +13,9 @@ launch pad – every story ends in a look ahead you can jump to. Beyond that, no
 "just happened" and no past predictions. Own neon look; no film logos, cars,
 characters or other imagery from the movie. Pictures in "Now" are only free
 Wikipedia/Commons images (pilicense=free) or the own scenes in `src/NowArt.tsx`.
+No live video here: live news belongs to the present, so since 2026-12-22 it
+plays in RetroMind's wall calendar "Gegenwart" (`components/LiveNews.tsx`
+there).
 
 ## Pull requests: always merge
 

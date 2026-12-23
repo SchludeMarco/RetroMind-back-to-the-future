@@ -410,8 +410,9 @@ const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     <div className="bf-sheet-back" role="dialog" aria-modal="true" aria-labelledby="bf-intro-title">
       <div className="bf-sheet">
         <div className="bf-sheet-head">
-          <img className="bf-sheet-logo" src="/bttf-logo.png" alt="" width={160} height={160} />
-          <h2 id="bf-intro-title">Back to the Future</h2>
+          <h2 id="bf-intro-title">
+            <img className="bf-sheet-logo" src="/bttf-logo-metal.webp" alt="Back to the Future" width={960} height={647} />
+          </h2>
           <p className="bf-muted bf-small">{tr('Only forward from here. Today is the launch pad, everything else is tomorrow.', 'Ab hier nur noch nach vorn. Das Heute ist die Startrampe, alles andere ist morgen.')}</p>
         </div>
         <ol className="bf-steps">
@@ -477,58 +478,152 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
   const all = f.feed?.upcoming ?? [];
   const inCapsule = new Set(caps.capsules.map((c) => c.source).filter(Boolean));
 
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  // The jump now takes its time: a long charge (systems, energy, course),
+  // a warp in which the counter passes every single year (slow, fast, braking)
+  // while the events of those years fly past, then the arrival.
+  const CHARGE_MS = 2600;
+  const WARP_MS = 4200;
+  const [energy, setEnergy] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [passing, setPassing] = useState<FeedEntry[]>([]);
+  const raf = useRef<number | null>(null);
+  const stopRaf = () => {
+    if (raf.current != null) cancelAnimationFrame(raf.current);
+    raf.current = null;
+  };
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((t) => window.clearTimeout(t));
+      stopRaf();
+    },
+    []
+  );
+
+  // Which way the current jump goes: forward, or back to today.
+  const [goingBack, setGoingBack] = useState(false);
+  // The year shown big in the tunnel after landing (also when landing back in today).
+  const [landed, setLanded] = useState(now);
+  const goal = goingBack ? now : target;
+
   // A jump ordered from "Now" runs as soon as the machine is on screen.
   useEffect(() => {
     if (!preset) return;
-    const t = window.setTimeout(() => start(preset.year), 450);
+    const t = window.setTimeout(() => start({ year: preset.year }), 450);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset?.n]);
 
-  // `to` (from "Now": jump straight into the year a story leads to) starts from today.
-  const start = (to?: number) => {
+  // `home`: back to today. `year` (from "Now": straight into the year a story leads to) starts from today.
+  const start = ({ home = false, year }: { home?: boolean; year?: number } = {}) => {
     if (phase === 'charge' || phase === 'warp') return;
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
-    const from = to != null ? now : base;
-    const target = to != null ? Math.min(Math.max(to, now + 1), now + 100) : Math.min(base + jump, now + 100);
-    if (to != null) {
-      setJump(target - now);
+    stopRaf();
+    const from = home ? (arrivedAt ?? now) : year != null ? now : base;
+    const to = home ? now : year != null ? Math.min(Math.max(year, now + 1), now + 100) : target;
+    if (year != null) {
+      setJump(to - now);
       setArrivedAt(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    // Back at today: the arrival cards go away, the machine is ready again.
+    const land = () => {
+      if (home) {
+        setArrivedAt(null);
+        setShown(now);
+        setPhase('idle');
+      } else {
+        setShown(to);
+        setArrivedAt(to);
+        setPhase('arrived');
+      }
+    };
+    setGoingBack(home);
     if (reduced) {
-      setShown(target);
-      setArrivedAt(target);
-      setPhase('arrived');
+      land();
       return;
     }
+    // The events on the way, in the order they come up (backwards on the way home).
+    const lo = Math.min(from, to);
+    const hi = Math.max(from, to);
+    const route = all
+      .filter((e) => e.year > lo && e.year <= hi)
+      .sort((a, b) => (home ? b.year - a.year : a.year - b.year));
     setPhase('charge');
     setPortal(true);
-    playJump(0.9, 1.25);
+    setEnergy(0);
+    setProgress(0);
+    setPassing([]);
+    setShown(from);
+    playJump(CHARGE_MS / 1000, WARP_MS / 1000);
     navigator.vibrate?.(30);
-    timers.current.push(
-      window.setTimeout(() => {
-        setPhase('warp');
-        navigator.vibrate?.([20, 40, 60]);
-        // The year counter rolls, fast at first, then settles.
-        const steps = 18;
-        for (let i = 1; i <= steps; i++) {
-          const t = i / steps;
-          const eased = 1 - Math.pow(1 - t, 3);
-          timers.current.push(window.setTimeout(() => setShown(Math.round(from + (target - from) * eased)), i * 55));
+    const t0 = performance.now();
+    let lastYear = from;
+    let warped = false;
+    const tick = (now2: number) => {
+      const t = now2 - t0;
+      if (t < CHARGE_MS) {
+        // Energy builds up unevenly, like a machine that has to warm up.
+        const c = t / CHARGE_MS;
+        setEnergy(Math.min(100, Math.round(100 * (c * c * 0.6 + c * 0.4))));
+      } else {
+        if (!warped) {
+          warped = true;
+          setEnergy(100);
+          setPhase('warp');
+          navigator.vibrate?.([20, 40, 60]);
         }
-      }, 900),
-      window.setTimeout(() => {
-        setArrivedAt(target);
-        setShown(target);
-        setPhase('arrived');
-      }, 2150),
-      window.setTimeout(() => setPortal(false), 2950),
-      window.setTimeout(() => arrivalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 2700)
-    );
+        const w = Math.min(1, (t - CHARGE_MS) / WARP_MS);
+        // Slow start, full speed in the middle, braking before the target.
+        const eased = w < 0.5 ? 4 * w * w * w : 1 - Math.pow(-2 * w + 2, 3) / 2;
+        // In steps, not every frame: spares weak phones most of the re-renders.
+        setProgress(Math.round(w * 40) / 40);
+        const y = Math.round(from + (to - from) * eased);
+        if (y !== lastYear) {
+          const passed = route.filter((e) => (home ? e.year < lastYear && e.year >= y : e.year > lastYear && e.year <= y));
+          if (passed.length) setPassing((p) => [...passed.slice(-2).reverse(), ...p].slice(0, 3));
+          lastYear = y;
+          setShown(y);
+        }
+        if (w >= 1) {
+          raf.current = null;
+          setShown(to);
+          setLanded(to);
+          setPhase('arrived');
+          navigator.vibrate?.(80);
+          timers.current.push(
+            window.setTimeout(() => {
+              if (home) land();
+              else arrivalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 900),
+            window.setTimeout(() => setPortal(false), 1500)
+          );
+          if (!home) setArrivedAt(to);
+          return;
+        }
+      }
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
   };
+
+  // What the machine reports along the way.
+  const chargeLog = [
+    { at: 0, text: tr('Starting up systems', 'Systeme fahren hoch') },
+    { at: 30, text: tr('Bundling energy', 'Energie wird gebündelt') },
+    { at: 65, text: goingBack ? tr(`Course set: back to ${now}`, `Kurs gesetzt: zurück nach ${now}`) : tr(`Course set: ${target}`, `Kurs gesetzt: ${target}`) },
+    { at: 95, text: tr('Ready to jump', 'Bereit zum Sprung') },
+  ].filter((l) => energy >= l.at);
+  const warpStage =
+    progress < 0.18
+      ? tr('Breaking through the time barrier', 'Zeitbarriere wird durchbrochen')
+      : progress < 0.75
+        ? tr('Full speed', 'Volle Geschwindigkeit')
+        : goingBack
+          ? tr('Braking, today in sight', 'Bremsen, das Heute in Sicht')
+          : tr('Braking, approaching target', 'Bremsen, Ziel in Sicht');
+  const speed = Math.round(Math.sin(Math.PI * Math.min(1, progress)) * 100);
 
   // What waits there: entries around the arrival year (a window that grows with the jump).
   const there = useMemo(() => {
@@ -560,8 +655,8 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
       <Header title={tr('Time jump', 'Zeitsprung')} chip={tr('forward only', 'nur vorwärts')} onHelp={onHelp} />
       <Hint area="sprung">
         {tr(
-          'Pick how far you want to go and tap the big button. The machine charges, the counter races, and you arrive: below you see what probably waits there. Jump again from there or go back to today.',
-          'Wähl, wie weit du willst, und tipp auf den großen Knopf. Die Maschine lädt, der Zähler rast, und du kommst an: darunter siehst du, was dort wahrscheinlich wartet. Spring von dort weiter oder zurück ins Heute.'
+          'Pick how far you want to go and tap the big button. The machine charges, you pass every year and what happens in it, and you arrive: below you see what probably waits there. Jump again from there or go back to today.',
+          'Wähl, wie weit du willst, und tipp auf den großen Knopf. Die Maschine lädt, du fliegst an jedem Jahr und seinen Ereignissen vorbei und kommst an: darunter siehst du, was dort wahrscheinlich wartet. Spring von dort weiter oder zurück ins Heute.'
         )}
       </Hint>
       {!preset && <NowTeaser onGo={() => go('jetzt')} />}
@@ -617,7 +712,7 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
 
       {portal &&
         createPortal(
-          <div className={`bf-app bf-tunnel is-${phase}`} aria-hidden="true">
+          <div className={`bf-app bf-tunnel is-${phase === 'idle' ? 'arrived' : phase}${goingBack ? ' is-back' : ''}`} aria-hidden="true">
             <div className="bf-tunnel-rays" />
             <div className="bf-tunnel-rings">
               {Array.from({ length: 9 }, (_, i) => (
@@ -629,9 +724,55 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
                 <span key={i} style={{ '--a': `${i * 15 + (i % 3) * 5}deg`, '--d': `${(i % 5) * -0.09}s` } as React.CSSProperties} />
               ))}
             </div>
-            <div className="bf-tunnel-year">
-              <small>{phase === 'arrived' ? tr('ARRIVED', 'ANGEKOMMEN') : phase === 'warp' ? tr('JUMPING', 'SPRUNG') : tr('CHARGING', 'LÄDT')}</small>
-              <strong>{phase === 'arrived' ? arrivedAt : shown}</strong>
+            <div className="bf-tunnel-stars">
+              {Array.from({ length: 36 }, (_, i) => (
+                <span key={i} style={{ '--a': `${(i * 137.5) % 360}deg`, '--d': `${-((i * 0.37) % 1.6)}s`, '--s': `${1.2 + (i % 4) * 0.35}s` } as React.CSSProperties} />
+              ))}
+            </div>
+            <div className="bf-tunnel-hud">
+              <div className="bf-tunnel-year">
+                <small>
+                  {phase === 'arrived' || phase === 'idle'
+                    ? goingBack
+                      ? tr('BACK IN TODAY', 'ZURÜCK IM HEUTE')
+                      : tr('ARRIVED', 'ANGEKOMMEN')
+                    : phase === 'warp'
+                      ? goingBack
+                        ? tr('JUMPING BACK', 'RÜCKSPRUNG')
+                        : tr('JUMPING', 'SPRUNG')
+                      : tr('CHARGING', 'LÄDT')}
+                </small>
+                <strong>{phase === 'arrived' || phase === 'idle' ? landed : shown}</strong>
+                <div className="bf-tunnel-meter">
+                  <span style={{ width: `${phase === 'charge' ? energy : 100}%` }} />
+                </div>
+                <em>
+                  {phase === 'charge'
+                    ? tr(`Energy ${energy} %`, `Energie ${energy} %`)
+                    : phase === 'warp'
+                      ? tr(`Speed ${speed} % · ${Math.abs(goal - shown)} years to go`, `Tempo ${speed} % · noch ${Math.abs(goal - shown)} Jahre`)
+                      : tr('Destination reached', 'Ziel erreicht')}
+                </em>
+              </div>
+              {phase === 'charge' && (
+                <ul className="bf-tunnel-log">
+                  {chargeLog.map((l) => (
+                    <li key={l.at}>{l.text}</li>
+                  ))}
+                </ul>
+              )}
+              {phase === 'warp' && (
+                <>
+                  <p className="bf-tunnel-stage" key={warpStage}>{warpStage}</p>
+                  <ul className="bf-tunnel-passing">
+                    {passing.map((e) => (
+                      <li key={e.title}>
+                        <b>{e.year}</b> {e.title}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </div>
             <div className="bf-tunnel-flash" />
           </div>,
@@ -645,11 +786,7 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
             <button
               type="button"
               className="bf-link"
-              onClick={() => {
-                setArrivedAt(null);
-                setShown(now);
-                setPhase('idle');
-              }}
+              onClick={() => start({ home: true })}
             >
               {tr('Back to today', 'Zurück ins Heute')}
             </button>
