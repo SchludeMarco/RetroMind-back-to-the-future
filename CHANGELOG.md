@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **2026-12-23 – Der Zeitsprung lässt sich Zeit (PR #5).** Der Sprung
+  dauert jetzt rund 7 statt 3 Sekunden und zeigt mehr: Beim Aufladen füllt
+  sich eine Energieanzeige und der Bordcomputer meldet Schritt für Schritt
+  „Systeme fahren hoch“, „Energie wird gebündelt“, „Kurs gesetzt“. Im Tunnel
+  läuft der Zähler durch jedes einzelne Jahr – langsam los, rasend in der
+  Mitte, bremsend vor dem Ziel –, dazu Tempo, verbleibende Jahre und die
+  Ereignisse der Jahre, an denen du gerade vorbeifliegst. Auch „Zurück ins
+  Heute“ ist jetzt ein richtiger Rücksprung: dieselbe Animation, rückwärts
+  und in Türkis.
+
 - **2026-12-22 – Live-Nachrichten sind umgezogen (PR #14).** Das Live-Video
   der Nachrichtensender läuft jetzt in RetroMind, im Wandkalender „Gegenwart“
   in der Stube. In Back to the Future geht es wieder nur nach vorn: „Jetzt“
