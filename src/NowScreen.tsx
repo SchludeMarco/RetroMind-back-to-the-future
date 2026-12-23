@@ -5,7 +5,6 @@ import { NowArt, catColor } from './NowArt';
 import { blip, bridge, canSpeak, speak, startPad, stopSpeaking, tuneIn } from './nowSound';
 import { playPick, soundOn } from './jumpSound';
 import { daysUntil, isoDay, type Bet, type FeedEntry, type NowCat, type NowStory, useNow } from './store';
-import { LiveCast, STATIONS } from './LiveCast';
 import { Header, Hint, Icon, icons } from './ui';
 
 // "Now" (Marco, 2026-12-17: "die aktuellen Ereignisse sollten näher
@@ -13,9 +12,10 @@ import { Header, Hint, Icon, icons } from './ui';
 // Bildern und Ton!"). The present as the launch pad: what is happening right
 // now, told by the on-board computer, with a picture or an own animated scene,
 // and for every story a bridge into the year it probably leads to, from where
-// the guest can jump. "Start broadcast" shows live news video (LiveCast.tsx);
-// the told overview ("Broadcast") plays all stories like a news show from the
-// future: pictures, captions, a voice and a soft synth underneath.
+// the guest can jump. "Have it told" (Broadcast) plays all stories like a news
+// show from the future: pictures, captions, a voice and a soft synth
+// underneath. The live news video moved into RetroMind's wall calendar
+// "Gegenwart" (Marco, 2026-12-22).
 
 type NowData = ReturnType<typeof useNow>;
 
@@ -91,7 +91,7 @@ export const Ticker: React.FC<{ stories: NowStory[]; onOpen?: (s: NowStory) => v
     <div className="bf-ticker" aria-label={tr('Headlines', 'Schlagzeilen')}>
       <span className="bf-ticker-tag">
         <i className="bf-live-dot" />
-        LIVE
+        {tr('NOW', 'JETZT')}
       </span>
       <div className="bf-ticker-track" style={{ '--n': stories.length } as React.CSSProperties}>
         <div className="bf-ticker-run">
@@ -493,7 +493,7 @@ export const NowScreen: React.FC<{
   const n: NowData = useNow();
   const stories = n.now?.stories ?? [];
   const [open, setOpen] = useState<NowStory | null>(null);
-  const [cast, setCast] = useState<'live' | 'told' | null>(null);
+  const [cast, setCast] = useState(false);
   const [cat, setCat] = useState<NowCat | 'all'>('all');
 
   // The radio tunes into today when the area opens (once per visit).
@@ -513,49 +513,34 @@ export const NowScreen: React.FC<{
       <Header title={tr('Now', 'Jetzt')} chip={n.now && n.now.today === isoDay() ? tr(`signal ${stamp}`, `Signal ${stamp}`) : undefined} onHelp={onHelp} />
       <Hint area="jetzt">
         {tr(
-          'What is happening right now, picked and retold by the on-board computer, and for every story where it probably leads. Tap a story to look closer, have it read aloud, bet on the look ahead or jump straight into that year. “Start broadcast” shows live news on video; “Have it told” plays the stories like a news show from the future.',
-          'Was gerade passiert, ausgewählt und nacherzählt vom Bordcomputer, und zu jeder Meldung, wohin sie wahrscheinlich führt. Tipp eine Meldung an, um genauer hinzusehen, sie vorlesen zu lassen, auf den Blick nach vorn zu tippen oder direkt in das Jahr zu springen. „Sendung starten“ zeigt Live-Nachrichten im Video, „Erzählen lassen“ spielt die Meldungen ab wie Nachrichten aus der Zukunft.'
+          'What is happening right now, picked and retold by the on-board computer, and for every story where it probably leads. Tap a story to look closer, have it read aloud, bet on the look ahead or jump straight into that year. “Have it told” plays the stories like a news show from the future.',
+          'Was gerade passiert, ausgewählt und nacherzählt vom Bordcomputer, und zu jeder Meldung, wohin sie wahrscheinlich führt. Tipp eine Meldung an, um genauer hinzusehen, sie vorlesen zu lassen, auf den Blick nach vorn zu tippen oder direkt in das Jahr zu springen. „Erzählen lassen“ spielt die Meldungen ab wie Nachrichten aus der Zukunft.'
         )}
       </Hint>
 
       <Ticker stories={stories} onOpen={setOpen} />
-      <button
-        type="button"
-        className="bf-cast-start"
-        onClick={() => {
-          playPick('tab');
-          setCast('live');
-        }}
-      >
-        <span className="bf-cast-start-wave" aria-hidden="true">
-          {Array.from({ length: 5 }, (_, k) => (
-            <i key={k} style={{ '--k': k } as React.CSSProperties} />
-          ))}
-        </span>
-        <span>
-          <strong>{tr('Start broadcast', 'Sendung starten')}</strong>
-          <span className="bf-small">
-            {tr('Live news on video: ', 'Live-Nachrichten im Video: ')}
-            {STATIONS.slice(0, 3).map((s) => s.name).join(', ')} …
-          </span>
-        </span>
-        <Icon d={icons.play} size={22} />
-      </button>
 
       {stories.length > 0 && (
         <>
           <button
             type="button"
-            className="bf-btn bf-told"
+            className="bf-cast-start"
             onClick={() => {
               playPick('tab');
-              setCast('told');
+              setCast(true);
             }}
           >
-            <Icon d={icons.speaker} size={16} />
-            {tr(`Have it told: ${stories.length} stories with a look ahead`, `Erzählen lassen: ${stories.length} Meldungen mit Blick nach vorn`)}
+            <span className="bf-cast-start-wave" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, k) => (
+                <i key={k} style={{ '--k': k } as React.CSSProperties} />
+              ))}
+            </span>
+            <span>
+              <strong>{tr('Have it told', 'Erzählen lassen')}</strong>
+              <span className="bf-small">{tr(`${stories.length} stories with a look ahead`, `${stories.length} Meldungen mit Blick nach vorn`)}</span>
+            </span>
+            <Icon d={icons.play} size={22} />
           </button>
-
 
           {cats.length > 2 && (
             <div className="bf-pills bf-now-filter" role="group" aria-label={tr('Topic', 'Thema')}>
@@ -624,8 +609,7 @@ export const NowScreen: React.FC<{
           onClose={() => setOpen(null)}
         />
       )}
-      {cast === 'live' && <LiveCast stories={stories} jumpTo={jumpTo} onOverview={() => setCast('told')} onClose={() => setCast(null)} />}
-      {cast === 'told' && <Broadcast stories={stories} jumpTo={jumpTo} onClose={() => setCast(null)} />}
+      {cast && <Broadcast stories={stories} jumpTo={jumpTo} onClose={() => setCast(false)} />}
     </>
   );
 };

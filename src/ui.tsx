@@ -37,7 +37,6 @@ export const icons = {
   nope: <><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></>,
   more: <><path d="M9 6l6 6-6 6" /></>,
   link: <><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
-  big: <><path d="M9 3H3v6M15 21h6v-6M3 3l7 7M21 21l-7-7" /></>,
   close: <><path d="M6 6l12 12M18 6L6 18" /></>,
 };
 

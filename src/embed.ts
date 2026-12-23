@@ -75,7 +75,7 @@ try {
   parentOrigin = PARENT_ORIGINS[0];
 }
 
-export type ToRetroMind = { type: 'rm-tt:ready' } | { type: 'rm-tt:close' } | { type: 'rm-tt:expired' } | { type: 'rm-tt:area'; area: string } | { type: 'rm-tt:music'; hold: boolean };
+export type ToRetroMind = { type: 'rm-tt:ready' } | { type: 'rm-tt:close' } | { type: 'rm-tt:expired' } | { type: 'rm-tt:area'; area: string };
 
 /** Tells RetroMind something (only when running inside it). */
 export function tellRetroMind(msg: ToRetroMind) {
