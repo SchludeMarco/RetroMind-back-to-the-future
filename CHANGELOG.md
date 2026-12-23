@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **2026-12-23 – Neu: „Früher & heute“ (PR #9).** Ein sechster Bereich ganz
+  links zeigt, was früher schwer war und heute ganz leicht geht – durch KI
+  und neue Technik: Speisekarte im Ausland lesen, eigene App bauen, altes
+  Foto retten, Geld überweisen, Erbgut entschlüsseln, Rakete nochmal fliegen
+  und mehr (29 Karten). Oben wählst du, wie weit du zurückschaust (10, 20, 30
+  oder 50 Jahre), und das Thema. Jede Karte stellt früher und heute
+  nebeneinander und lässt beide gegeneinander rennen: früher kriecht der
+  Balken, heute ist er sofort voll – dann leuchtet auf, wie viel schneller es
+  geworden ist. „Video“ zeigt einen freien Clip von Wikimedia Commons, „Als
+  Nächstes“ sagt, wohin es geht, und „Sprung nach …“ startet die
+  Zeitmaschine in dieses Jahr. Die Zeitleiste stellt alle Sprünge nach Jahr
+  oder als Rangliste nach Größe auf.
+
 - **2026-12-23 – Der Zeitsprung lässt sich Zeit (PR #5).** Der Sprung
   dauert jetzt rund 7 statt 3 Sekunden und zeigt mehr: Beim Aufladen füllt
   sich eine Energieanzeige und der Bordcomputer meldet Schritt für Schritt

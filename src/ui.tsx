@@ -14,6 +14,7 @@ export const Icon: React.FC<{ d: React.ReactNode; size?: number }> = ({ d, size 
   </svg>
 );
 export const icons = {
+  frueher: <><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /><path d="M12 7v5l3 2" /></>,
   jetzt: <><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></>,
   play: <><path d="M7 4l13 8-13 8z" /></>,
   pause: <><path d="M8 5v14M16 5v14" /></>,
