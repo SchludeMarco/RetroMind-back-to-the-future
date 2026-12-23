@@ -74,9 +74,8 @@ export function parseFeed(xml) {
     .filter((i) => i.title && /^https?:\/\//.test(i.link));
 }
 
-/** Recent headlines from the language's feeds, newest first, at most `perFeed` per feed. */
-export async function headlines(lang, perFeed = 8) {
-  const feeds = FEEDS[lang] || FEEDS.en;
+/** Recent headlines from the language's feeds (or the given ones), newest first, at most `perFeed` per feed. */
+export async function headlines(lang, perFeed = 8, feeds = FEEDS[lang] || FEEDS.en) {
   const lists = await Promise.allSettled(
     feeds.map(async (f) => {
       const xml = await (await get(f.url, "application/rss+xml, application/atom+xml, application/xml, text/xml")).text();
@@ -127,6 +126,33 @@ export async function wikipedia(title, max = 7000) {
     return { title, link: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`, text: text.slice(0, max) };
   } catch (e) {
     console.warn("wikipedia failed:", title, String(e));
+    return null;
+  }
+}
+
+/**
+ * A freely licensed picture for a Wikipedia article (for "Now"): only images
+ * Wikipedia marks as free (pilicense=free), so no press photos or logos.
+ * → { src, page, file } or null.
+ */
+export async function wikiImage(title, lang = "en", width = 960) {
+  if (!title) return null;
+  try {
+    const url =
+      `https://${lang}.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail|name&pilicense=free&redirects=1` +
+      `&pithumbsize=${width}&format=json&formatversion=2&titles=` +
+      encodeURIComponent(title);
+    const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const page = (await res.json())?.query?.pages?.[0];
+    const src = page?.thumbnail?.source;
+    if (!src || !/^https:\/\/upload\.wikimedia\.org\//.test(src) || /\.svg/i.test(page.pageimage || "")) return null;
+    return {
+      src,
+      page: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`,
+      file: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(page.pageimage || "")}`,
+    };
+  } catch {
     return null;
   }
 }

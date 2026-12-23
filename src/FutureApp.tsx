@@ -11,8 +11,11 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-700.css';
 import './future.css';
 import { EMBEDDED, START_AREA, onRetroMind, tellRetroMind } from './embed';
+import { Header, Hint, Icon, icons } from './ui';
+import { NowScreen, NowTeaser } from './NowScreen';
 import { LANG, LOCALE, setLang, tr } from './i18n';
 import { playJump, playPick, setSoundOn, soundOn } from './jumpSound';
+import { BootScreen } from './BootScreen';
 import {
   daysUntil,
   downloadEventReminder,
@@ -44,11 +47,11 @@ import {
 // running to the horizon, light streaks on every jump. No film logos,
 // cars or characters: the look is our own.
 
-type Tab = 'sprung' | 'fest' | 'vermutung' | 'kapsel';
-const TABS: Tab[] = ['sprung', 'fest', 'vermutung', 'kapsel'];
+type Tab = 'jetzt' | 'sprung' | 'fest' | 'vermutung' | 'kapsel';
+const TABS: Tab[] = ['jetzt', 'sprung', 'fest', 'vermutung', 'kapsel'];
 /** Areas RetroMind's older links still ask for (from Horizon). */
-const LEGACY: Record<string, Tab> = { jetzt: 'sprung', zukunft: 'fest', damals: 'vermutung' };
-const RETROMIND_URL = 'https://retromind.vercel.app/';
+// "jetzt" was Horizon's present; since 2026-12-17 it is "Now" again, as the launch pad.
+const LEGACY: Record<string, Tab> = { heute: 'jetzt', now: 'jetzt', zukunft: 'fest', damals: 'vermutung' };
 const JUMPS = [1, 5, 10, 25, 50];
 
 type Feed = ReturnType<typeof useFeed>;
@@ -101,33 +104,6 @@ const STAGES: Record<Stage, { label: () => string; info: () => string; level: nu
   },
 };
 
-/* ---------- icons (outline, 24px grid) ---------- */
-const Icon: React.FC<{ d: React.ReactNode; size?: number }> = ({ d, size = 22 }) => (
-  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    {d}
-  </svg>
-);
-const icons = {
-  sprung: <><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></>,
-  fest: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="M9 15l2 2 4-4" /></>,
-  vermutung: <><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></>,
-  kapsel: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
-  bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" /></>,
-  box: <><rect x="3" y="4" width="18" height="5" rx="1" /><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" /><path d="M10 13h4" /></>,
-  trophy: <><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></>,
-  check: <><path d="M4 12l5 5L20 6" /></>,
-  back: <><path d="M15 18l-6-6 6-6" /></>,
-  reload: <><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /></>,
-  help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7" /><path d="M12 17h.01" /></>,
-  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></>,
-  arrow: <><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></>,
-  thumb: <><path d="M7 10v11H4V10zM7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7" /></>,
-  nope: <><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></>,
-  more: <><path d="M9 6l6 6-6 6" /></>,
-  link: <><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
-  close: <><path d="M6 6l12 12M18 6L6 18" /></>,
-};
-
 /* ---------- small parts ---------- */
 const Level: React.FC<{ stage: Stage }> = ({ stage }) => {
   const level = STAGES[stage].level;
@@ -149,48 +125,6 @@ const Readout: React.FC<{ label: string; value: string; tone?: 'now' | 'dest' }>
     <span className="bf-readout-value">{value}</span>
   </div>
 );
-
-const Header: React.FC<{ title: string; chip?: string; onHelp: () => void }> = ({ title, chip, onHelp }) => (
-  <header className="bf-header">
-    <div className="bf-header-main">
-      {EMBEDDED ? (
-        // Inside RetroMind: back into RetroMind with the reverse jump.
-        <button type="button" className="bf-back" onClick={() => tellRetroMind({ type: 'rm-tt:close' })}>
-          <Icon d={icons.back} size={14} />
-          <img src="/retromind-icon.webp" alt="" width={18} height={18} />
-          RetroMind
-        </button>
-      ) : (
-        <a className="bf-back" href={RETROMIND_URL}>
-          <Icon d={icons.back} size={14} />
-          RetroMind
-        </a>
-      )}
-      <span className="bf-brand">Back to the Future</span>
-      <h1>{title}</h1>
-    </div>
-    <div className="bf-header-side">
-      {chip && <span className="bf-chip">{chip}</span>}
-      <button type="button" className="bf-icon-btn" onClick={onHelp} aria-label={tr('How it works', 'So funktioniert’s')}>
-        <Icon d={icons.help} size={20} />
-      </button>
-    </div>
-  </header>
-);
-
-/** "How it works" for one area: open on the first visit, folded afterwards. */
-const Hint: React.FC<{ area: Tab; children: React.ReactNode }> = ({ area, children }) => {
-  const first = useHintSeen(area);
-  return (
-    <details className="bf-hint" open={first}>
-      <summary>
-        <Icon d={icons.info} size={16} />
-        {tr('How it works here', 'So geht’s hier')}
-      </summary>
-      <div className="bf-hint-body">{children}</div>
-    </details>
-  );
-};
 
 const Loading: React.FC<{ rows?: number }> = ({ rows = 3 }) => (
   <div className="bf-stack" aria-busy="true">
@@ -464,6 +398,7 @@ const DetailSheet: React.FC<
 /* ---------- introduction ---------- */
 const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const steps = [
+    { icon: icons.jetzt, title: tr('Now: the launch pad', 'Jetzt: die Startrampe'), text: tr('What is happening right now, with pictures, sound and a voice, and where each story leads. Jump straight into that year.', 'Was gerade passiert, mit Bildern, Ton und Stimme, und wohin jede Meldung führt. Spring direkt in das Jahr.') },
     { icon: icons.sprung, title: tr('Time jump: pick how far', 'Zeitsprung: wähl, wie weit'), text: tr('1, 5, 10, 25 or 50 years ahead. Jump, and see what probably waits there.', '1, 5, 10, 25 oder 50 Jahre nach vorn. Spring, und sieh, was dort wahrscheinlich wartet.') },
     { icon: icons.fest, title: tr('Confirmed: what is already set', 'Steht fest: was schon feststeht'), text: tr('Launches, releases, events with a date, and trends that are clearly coming. Get a calendar reminder.', 'Starts, Releases, Termine mit Datum und Trends, die klar kommen. Hol dir eine Kalender-Erinnerung.') },
     { icon: icons.vermutung, title: tr('Guesses & what if', 'Vermutungen & Was wäre wenn'), text: tr('The on-board computer speculates, with a likelihood. You say “I believe it” or “Never”.', 'Der Bordcomputer spekuliert, mit Wahrscheinlichkeit. Du sagst „Glaub ich“ oder „Niemals“.') },
@@ -473,9 +408,10 @@ const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     <div className="bf-sheet-back" role="dialog" aria-modal="true" aria-labelledby="bf-intro-title">
       <div className="bf-sheet">
         <div className="bf-sheet-head">
-          <img className="bf-sheet-logo" src="/bttf-logo.png" alt="" width={160} height={160} />
-          <h2 id="bf-intro-title">Back to the Future</h2>
-          <p className="bf-muted bf-small">{tr('Only forward from here. Nothing about yesterday, everything about tomorrow.', 'Ab hier nur noch nach vorn. Nichts über gestern, alles über morgen.')}</p>
+          <h2 id="bf-intro-title">
+            <img className="bf-sheet-logo" src="/bttf-logo-metal.webp" alt="Back to the Future" width={960} height={647} />
+          </h2>
+          <p className="bf-muted bf-small">{tr('Only forward from here. Today is the launch pad, everything else is tomorrow.', 'Ab hier nur noch nach vorn. Das Heute ist die Startrampe, alles andere ist morgen.')}</p>
         </div>
         <ol className="bf-steps">
           {steps.map((s, i) => (
@@ -510,10 +446,11 @@ interface ScreenProps {
 
 type JumpPhase = 'idle' | 'charge' | 'warp' | 'arrived';
 
-const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets; unseen: number; toCapsule: (e: FeedEntry) => void; remind: (e: FeedEntry) => void; seen: ReturnType<typeof useSeen> }> = ({
+const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number }; feed: Feed; caps: Caps; bets: Bets; unseen: number; toCapsule: (e: FeedEntry) => void; remind: (e: FeedEntry) => void; seen: ReturnType<typeof useSeen> }> = ({
   go,
   onHelp,
   open,
+  preset,
   feed: f,
   caps,
   bets,
@@ -567,13 +504,27 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
   const [landed, setLanded] = useState(now);
   const goal = goingBack ? now : target;
 
-  const start = (home = false) => {
+  // A jump ordered from "Now" runs as soon as the machine is on screen.
+  useEffect(() => {
+    if (!preset) return;
+    const t = window.setTimeout(() => start({ year: preset.year }), 450);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preset?.n]);
+
+  // `home`: back to today. `year` (from "Now": straight into the year a story leads to) starts from today.
+  const start = ({ home = false, year }: { home?: boolean; year?: number } = {}) => {
     if (phase === 'charge' || phase === 'warp') return;
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
     stopRaf();
-    const from = home ? (arrivedAt ?? now) : base;
-    const to = home ? now : target;
+    const from = home ? (arrivedAt ?? now) : year != null ? now : base;
+    const to = home ? now : year != null ? Math.min(Math.max(year, now + 1), now + 100) : target;
+    if (year != null) {
+      setJump(to - now);
+      setArrivedAt(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     // Back at today: the arrival cards go away, the machine is ready again.
     const land = () => {
       if (home) {
@@ -624,7 +575,8 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
         const w = Math.min(1, (t - CHARGE_MS) / WARP_MS);
         // Slow start, full speed in the middle, braking before the target.
         const eased = w < 0.5 ? 4 * w * w * w : 1 - Math.pow(-2 * w + 2, 3) / 2;
-        setProgress(w);
+        // In steps, not every frame: spares weak phones most of the re-renders.
+        setProgress(Math.round(w * 40) / 40);
         const y = Math.round(from + (to - from) * eased);
         if (y !== lastYear) {
           const passed = route.filter((e) => (home ? e.year < lastYear && e.year >= y : e.year > lastYear && e.year <= y));
@@ -705,6 +657,7 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
           'Wähl, wie weit du willst, und tipp auf den großen Knopf. Die Maschine lädt, du fliegst an jedem Jahr und seinen Ereignissen vorbei und kommst an: darunter siehst du, was dort wahrscheinlich wartet. Spring von dort weiter oder zurück ins Heute.'
         )}
       </Hint>
+      {!preset && <NowTeaser onGo={() => go('jetzt')} />}
 
       <section className={`bf-machine is-${phase}`} aria-label={tr('Time machine', 'Zeitmaschine')}>
         <div className="bf-streaks" aria-hidden="true">
@@ -831,7 +784,7 @@ const SprungScreen: React.FC<ScreenProps & { feed: Feed; caps: Caps; bets: Bets;
             <button
               type="button"
               className="bf-link"
-              onClick={() => start(true)}
+              onClick={() => start({ home: true })}
             >
               {tr('Back to today', 'Zurück ins Heute')}
             </button>
@@ -1183,6 +1136,10 @@ export const FutureApp: React.FC = () => {
   const intro = useIntro();
   const [showIntro, setShowIntro] = useState(() => !intro.seen);
   const [opened, setOpened] = useState<Opened | null>(null);
+  const [preset, setPreset] = useState<{ year: number; n: number } | undefined>();
+  // The start (BootScreen): on every start, and inside RetroMind each time it
+  // fades the app in. There it waits for RetroMind's "shown" (at most 8 s).
+  const [boot, setBoot] = useState({ on: true, armed: !EMBEDDED, n: 0 });
 
   useEffect(() => {
     const onHash = () => setTab(readHash());
@@ -1195,7 +1152,13 @@ export const FutureApp: React.FC = () => {
   useEffect(() => {
     if (window.location.hash.slice(1) !== tab) window.history.replaceState(null, '', `#${tab}`);
     tellRetroMind({ type: 'rm-tt:ready' });
-    return onRetroMind((msg) => {
+    const fallback = window.setTimeout(() => setBoot((b) => (b.on && !b.armed ? { ...b, armed: true } : b)), 8000);
+    const off = onRetroMind((msg) => {
+      if (msg.type === 'rm-tt:shown') {
+        window.clearTimeout(fallback);
+        setBoot((b) => (b.on ? (b.armed ? b : { ...b, armed: true }) : { on: true, armed: true, n: b.n + 1 }));
+        return;
+      }
       const t = msg.type === 'rm-tt:go' && msg.area ? toTab(msg.area) : null;
       if (t) {
         setTab(t);
@@ -1203,6 +1166,10 @@ export const FutureApp: React.FC = () => {
         window.scrollTo({ top: 0 });
       }
     });
+    return () => {
+      window.clearTimeout(fallback);
+      off();
+    };
     // Once, on start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1214,6 +1181,7 @@ export const FutureApp: React.FC = () => {
   }, [toast]);
 
   const go = (t: Tab) => {
+    if (t !== 'sprung') setPreset(undefined);
     if (t !== tab) setWarpKey((k) => k + 1);
     setTab(t);
     if (window.location.hash !== `#${t}`) window.history.replaceState(null, '', `#${t}`);
@@ -1231,6 +1199,12 @@ export const FutureApp: React.FC = () => {
     });
   };
 
+  // From "Now": into the time machine, which jumps straight to that year.
+  const jumpTo = (year: number) => {
+    go('sprung');
+    setPreset({ year, n: Date.now() });
+  };
+
   const remind = (e: FeedEntry) => {
     downloadEventReminder(e.title, e.date);
     setToast({ text: tr('Calendar file downloaded. Open it and your phone adds the date.', 'Kalenderdatei geladen. Öffne sie, dann trägt dein Handy den Termin ein.') });
@@ -1243,6 +1217,7 @@ export const FutureApp: React.FC = () => {
 
   const nav = useMemo(
     () => [
+      { id: 'jetzt' as Tab, label: tr('Now', 'Jetzt') },
       { id: 'sprung' as Tab, label: tr('Jump', 'Zeitsprung') },
       { id: 'fest' as Tab, label: tr('Confirmed', 'Steht fest') },
       { id: 'vermutung' as Tab, label: tr('Guesses', 'Vermutungen') },
@@ -1261,7 +1236,17 @@ export const FutureApp: React.FC = () => {
     <div className={`bf-app${EMBEDDED ? ' is-embedded' : ''}`}>
       <div className="bf-sky" aria-hidden="true" />
       <main className="bf-main" key={warpKey}>
-        {tab === 'sprung' && <SprungScreen {...shared} feed={feed} caps={caps} bets={bets} unseen={unseen} seen={seen} toCapsule={toCapsule} remind={remind} />}
+        {tab === 'jetzt' && (
+          <NowScreen
+            onHelp={shared.onHelp}
+            jumpTo={jumpTo}
+            toCapsule={toCapsule}
+            bets={bets.bets}
+            bet={bets.bet}
+            kept={(title) => caps.capsules.some((c) => c.source === title)}
+          />
+        )}
+        {tab === 'sprung' && <SprungScreen {...shared} preset={preset} feed={feed} caps={caps} bets={bets} unseen={unseen} seen={seen} toCapsule={toCapsule} remind={remind} />}
         {(tab === 'fest' || tab === 'vermutung') && (
           <ListScreen key={tab} {...shared} area={tab} feed={feed} caps={caps} bets={bets} seen={seen} toCapsule={toCapsule} remind={remind} />
         )}
@@ -1308,7 +1293,8 @@ export const FutureApp: React.FC = () => {
           onClose={() => setOpened(null)}
         />
       )}
-      {showIntro && (
+      {boot.on && <BootScreen key={boot.n} armed={boot.armed} delayMs={EMBEDDED ? 350 : 120} onDone={() => setBoot((b) => ({ ...b, on: false }))} />}
+      {showIntro && !boot.on && (
         <Intro
           onDone={() => {
             intro.done();

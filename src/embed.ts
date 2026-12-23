@@ -87,7 +87,9 @@ export function tellRetroMind(msg: ToRetroMind) {
   }
 }
 
-export type FromRetroMind = { type: 'rm-tt:go'; area?: string } | { type: 'rm-tt:theme'; theme: string };
+// rm-tt:shown – RetroMind has just faded this app in (each time it opens);
+// the start animation and sound run then (src/BootScreen.tsx).
+export type FromRetroMind = { type: 'rm-tt:go'; area?: string } | { type: 'rm-tt:theme'; theme: string } | { type: 'rm-tt:shown' } | { type: 'rm-tt:hidden' };
 
 /** Listens to RetroMind (only messages from RetroMind's own address). */
 export function onRetroMind(fn: (msg: FromRetroMind) => void): () => void {

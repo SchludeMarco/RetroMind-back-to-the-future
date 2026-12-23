@@ -15,7 +15,48 @@ Vercel-Projekt und nur noch mit der Zukunft (Marco, 2026-12-16).
 
 ## Was Back to the Future kann
 
-Vier Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
+**Start:** Jeder Start (und in RetroMind jedes Öffnen) beginnt mit einer
+eigenen Start-Animation und einem Startton
+([`src/BootScreen.tsx`](src/BootScreen.tsx),
+[`src/bootSound.ts`](src/bootSound.ts)): Neon-Linie, ein Ring aus zwölf
+Lichtern geht mit steigenden Pieptönen an, Zündung mit Blitz, Druckwelle,
+Akkord und Glockenspiel, Emblem und Metal-Schriftzug, „Zeitmaschine bereit“. Ein
+Tipp überspringt es; ohne Tonfreigabe des Browsers wartet „Tippen zum
+Starten“.
+
+**Metal-Logo:** das Geschwister-Logo zu RetroMind und RetroMind Gaming:
+dieselben Klingenflügel und dieselbe Schrift, in der Mitte ein Blitz, der durch
+ein Zeitportal schlägt. Eigener Entwurf, ohne Anleihen beim Filmlogo;
+Vektor-Vorlagen in [`docs/logo/`](docs/logo/).
+
+**Vorladen aus RetroMind:** Während in RetroMind der Startbildschirm läuft,
+lädt eine unsichtbare Seite ([`/preload.html`](vite.config.ts), beim Build
+erzeugt) die Dateien dieser App nacheinander in den Browser-Cache und meldet
+RetroMind den Fortschritt. Der Zeitsprung öffnet die App danach aus dem
+Cache, ohne dass das Handy alles auf einmal laden muss. Während Animationen
+in RetroMind pausiert das Vorladen.
+
+Fünf Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
+
+- **Jetzt (die Startrampe):** Was gerade passiert, als Sprungbrett nach vorn
+  ([`src/NowScreen.tsx`](src/NowScreen.tsx), [`api/now.js`](api/now.js)). Der
+  Bordcomputer wählt aus den Nachrichten der letzten Tage die 7 wichtigsten
+  Meldungen (bunt gemischt), erzählt sie nur nach dem Material nach und sagt
+  zu jeder, wohin sie wahrscheinlich führt – mit Jahr und Prozent. Oben ein
+  JETZT-Laufband, Themenfilter, jede Meldung mit Bild: ein freies Bild aus
+  Wikipedia (nur frei lizenziert, mit Nachweis) oder eine eigene animierte
+  Neon-Szene je Thema ([`src/NowArt.tsx`](src/NowArt.tsx)). Eine
+  Lichtbrücke läuft von HEUTE ins Zieljahr. Antippen öffnet die Meldung mit
+  „Warum das wichtig ist“, „Wohin das führt“, Vorlesen (Stimme des Browsers),
+  Glaub ich/Niemals, Zeitkapsel, Quelle und **„Sprung nach …“**: die
+  Zeitmaschine startet und springt direkt in das Jahr. **„Erzählen lassen“**
+  spielt alle Meldungen wie Nachrichten aus der Zukunft ab: Bild mit langsamer
+  Kamerafahrt, Text, Sprecherstimme, Synthie-Teppich darunter, danach der
+  Jahreszähler mit Lichtringen und dem Blick nach vorn; Pause, vor, zurück.
+  Ton beim Öffnen (Radio stimmt sich ein), beim Antippen und beim Sprung über
+  die Brücke ([`src/nowSound.ts`](src/nowSound.ts)), alles am Schalter
+  „Sound an/aus“. Im Zeitsprung zeigt ein kleines Laufband das Heute und
+  führt nach „Jetzt“. Ohne KI gibt es die Schlagzeilen, wie sie sind.
 
 - **Zeitsprung:** Wähle +1, +5, +10, +25 oder +50 Jahre und spring. Die
   Maschine lädt in Ruhe (Energieanzeige und Bordmeldungen: Systeme, Energie,
@@ -61,7 +102,8 @@ Google-Suche) wählt und formuliert; „Steht fest“ und „Zeichnet sich ab“
 müssen ihre Quelle nennen, Vermutungen und Was-wäre-wenn sind als
 Spekulation gekennzeichnet. Alle Gäste teilen sich eine Antwort pro Sprache
 (6 Stunden in Vercels Zwischenspeicher). Ohne KI zeigt die App die nächsten
-Raketenstarts so, wie sie sind.
+Raketenstarts so, wie sie sind. „Jetzt“ teilt sich eine Antwort pro Sprache
+für 3 Stunden.
 
 **Roter Faden:** Beim ersten Besuch eine kurze Einführung (danach hinter dem
 ? oben, dort auch der Sprachwechsel), in jedem Bereich „So geht’s hier“,
@@ -96,8 +138,12 @@ Umgebungsvariablen (Production), siehe [`.env.example`](.env.example):
 - Zeitkapsel geräteübergreifend speichern (heute nur in diesem Browser).
 
 ### Könnte
+- Eigene KI-Bilder je Meldung (z. B. über Vercel AI Gateway oder Gemini
+  Bildmodelle), sobald dafür Zugang bzw. Kontingent da ist; heute freie
+  Wikipedia-Bilder und eigene Neon-Szenen.
+- Natürlichere Sprecherstimme für die Sendung (KI-Sprachausgabe statt der
+  Browserstimme).
 - Wochenrückblick nach vorn: jeden Montag die drei spannendsten neuen
   Vermutungen als kleine Meldung in RetroMind.
 - „Zukunfts-Duell“ mit RetroMind Gaming: wer liegt mit seinen Kapseln öfter
   richtig, als Highscore.
-- Eigenes Pixel-Logo im RetroMind-Stil (wie bei Horizon per ChatGPT).

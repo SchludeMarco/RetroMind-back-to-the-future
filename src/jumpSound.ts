@@ -27,7 +27,7 @@ export function setSoundOn(on: boolean) {
   }
 }
 
-function audio(): AudioContext | null {
+export function audio(): AudioContext | null {
   if (ctx && ctx.state !== 'closed') return ctx;
   try {
     // Safari 16.4+: play even with the iPhone's silent switch on.
@@ -45,7 +45,7 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
-function noise(c: AudioContext): AudioBuffer {
+export function noise(c: AudioContext): AudioBuffer {
   if (noiseBuf && noiseBuf.sampleRate === c.sampleRate) return noiseBuf;
   const len = c.sampleRate * 2;
   noiseBuf = c.createBuffer(1, len, c.sampleRate);
