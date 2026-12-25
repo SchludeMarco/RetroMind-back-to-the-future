@@ -14,6 +14,7 @@ import { EMBEDDED, START_AREA, onRetroMind, tellRetroMind } from './embed';
 import { Header, Hint, Icon, icons } from './ui';
 import { NowScreen, NowTeaser } from './NowScreen';
 import { ThenNowScreen } from './ThenNowScreen';
+import { LabScreen, LabTeaser } from './LabScreen';
 import { LANG, LOCALE, setLang, tr } from './i18n';
 import { playJump, playPick, setSoundOn, soundOn } from './jumpSound';
 import { BootScreen } from './BootScreen';
@@ -48,8 +49,8 @@ import {
 // running to the horizon, light streaks on every jump. No film logos,
 // cars or characters: the look is our own.
 
-type Tab = 'frueher' | 'jetzt' | 'sprung' | 'fest' | 'vermutung' | 'kapsel';
-const TABS: Tab[] = ['frueher', 'jetzt', 'sprung', 'fest', 'vermutung', 'kapsel'];
+type Tab = 'frueher' | 'jetzt' | 'sprung' | 'labor' | 'fest' | 'vermutung' | 'kapsel';
+const TABS: Tab[] = ['frueher', 'jetzt', 'sprung', 'labor', 'fest', 'vermutung', 'kapsel'];
 /** Areas RetroMind's older links still ask for (from Horizon). */
 // "jetzt" was Horizon's present; since 2026-12-17 it is "Now" again, as the launch pad.
 const LEGACY: Record<string, Tab> = { heute: 'jetzt', now: 'jetzt', zukunft: 'fest', damals: 'vermutung', then: 'frueher', 'then-now': 'frueher' };
@@ -256,9 +257,10 @@ const DetailSheet: React.FC<
     onBet: (b: Bet) => void;
     toCapsule: (e: FeedEntry) => void;
     remind: (e: FeedEntry) => void;
+    onThink: (question: string) => void;
     onClose: () => void;
   }
-> = ({ e, kind, onJump, kept, bet, onBet, toCapsule, remind, onClose }) => {
+> = ({ e, kind, onJump, kept, bet, onBet, toCapsule, remind, onThink, onClose }) => {
   const { detail, loading, error, retry } = useDetail(kind, e);
   const own = kind === 'own';
   const speculative = !own && (e.stage === 'guess' || e.stage === 'whatif');
@@ -371,6 +373,10 @@ const DetailSheet: React.FC<
               {kept ? tr('In your capsule', 'In deiner Kapsel') : tr('Time capsule', 'Zeitkapsel')}
             </button>
           )}
+          <button type="button" className="bf-btn" onClick={() => onThink(e.title)}>
+            <Icon d={icons.labor} size={16} />
+            {tr('Think it through', 'Zu Ende denken')}
+          </button>
           {onJump && (
             <button
               type="button"
@@ -402,8 +408,8 @@ const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     { icon: icons.frueher, title: tr('Then & Now: how far we came', 'Früher & heute: wie weit wir gekommen sind'), text: tr('What used to be hard and is easy today, thanks to AI and new tech. Race then against now, watch videos, see the timeline.', 'Was früher mühsam war und heute leicht geht, dank KI und neuer Technik. Lass früher gegen heute rennen, schau Videos, sieh die Zeitleiste.') },
     { icon: icons.jetzt, title: tr('Now: the launch pad', 'Jetzt: die Startrampe'), text: tr('What is happening right now, with pictures, sound and a voice, and where each story leads. Jump straight into that year.', 'Was gerade passiert, mit Bildern, Ton und Stimme, und wohin jede Meldung führt. Spring direkt in das Jahr.') },
     { icon: icons.sprung, title: tr('Time jump: pick how far', 'Zeitsprung: wähl, wie weit'), text: tr('1, 5, 10, 25 or 50 years ahead. Jump, and see what probably waits there.', '1, 5, 10, 25 oder 50 Jahre nach vorn. Spring, und sieh, was dort wahrscheinlich wartet.') },
-    { icon: icons.fest, title: tr('Confirmed: what is already set', 'Steht fest: was schon feststeht'), text: tr('Launches, releases, events with a date, and trends that are clearly coming. Get a calendar reminder.', 'Starts, Releases, Termine mit Datum und Trends, die klar kommen. Hol dir eine Kalender-Erinnerung.') },
-    { icon: icons.vermutung, title: tr('Guesses & what if', 'Vermutungen & Was wäre wenn'), text: tr('The on-board computer speculates, with a likelihood. You say “I believe it” or “Never”.', 'Der Bordcomputer spekuliert, mit Wahrscheinlichkeit. Du sagst „Glaub ich“ oder „Niemals“.') },
+    { icon: icons.labor, title: tr('Think lab: to the end of the thought', 'Denklabor: bis ans Ende gedacht'), text: tr('Ask your own “What if …” and follow the consequences, or turn the dials of big theories.', 'Stell dein eigenes „Was wäre, wenn …“ und folge den Folgen, oder dreh an den Reglern großer Theorien.') },
+    { icon: icons.ausblick, title: tr('Outlook: from certain to bold', 'Ausblick: von sicher bis mutig'), text: tr('Confirmed dates, trends, guesses and what-ifs. Get a reminder, or say “I believe it” or “Never”.', 'Feste Termine, Trends, Vermutungen und Was-wäre-wenn. Lass dich erinnern oder sag „Glaub ich“ oder „Niemals“.') },
     { icon: icons.kapsel, title: tr('Time capsule: your own predictions', 'Zeitkapsel: deine eigenen Prognosen'), text: tr('Seal what you expect for 1 to 25 years. It stays hidden until then. Hits earn fortune-teller points.', 'Verschließ, was du erwartest, für 1 bis 25 Jahre. Bis dahin bleibt es verborgen. Treffer bringen Hellseher-Punkte.') },
   ];
   return (
@@ -660,6 +666,7 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
         )}
       </Hint>
       {!preset && <NowTeaser onGo={() => go('jetzt')} />}
+      {!preset && <LabTeaser onGo={() => go('labor')} />}
 
       <section className={`bf-machine is-${phase}`} aria-label={tr('Time machine', 'Zeitmaschine')}>
         <div className="bf-streaks" aria-hidden="true">
@@ -882,7 +889,8 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
 /* ---------- lists ---------- */
 const ListScreen: React.FC<
   ScreenProps & {
-    area: 'fest' | 'vermutung';
+    /** Which half it opens in. */
+    start: 'fest' | 'vermutung';
     feed: Feed;
     caps: Caps;
     bets: Bets;
@@ -890,16 +898,20 @@ const ListScreen: React.FC<
     toCapsule: (e: FeedEntry) => void;
     remind: (e: FeedEntry) => void;
   }
-> = ({ area, go, onHelp, open, feed: f, caps, bets, seen, toCapsule, remind }) => {
-  const pair: Stage[] = area === 'fest' ? ['fixed', 'trend'] : ['guess', 'whatif'];
-  const [stage, setStage] = useState<Stage>(pair[0]);
+> = ({ start, go, onHelp, open, feed: f, caps, bets, seen, toCapsule, remind }) => {
+  const kinds: Stage[] = ['fixed', 'trend', 'guess', 'whatif'];
+  const [stage, setStage] = useState<Stage>(start === 'fest' ? 'fixed' : 'guess');
+  const area = stage === 'fixed' || stage === 'trend' ? 'fest' : 'vermutung';
+  const visited = useRef(new Set<Stage>());
+  visited.current.add(stage);
   const [seenAtOpen] = useState(() => new Set(seen.seen));
-  const all = (f.feed?.upcoming ?? []).filter((u) => pair.includes(u.stage));
+  const all = f.feed?.upcoming ?? [];
   const items = all.filter((u) => u.stage === stage);
   const inCapsule = new Set(caps.capsules.map((c) => c.source).filter(Boolean));
   const { markSeen } = seen;
   const shownRef = useRef<string[]>([]);
-  shownRef.current = all.map((u) => u.title);
+  // Only the kinds one has looked at count as seen.
+  shownRef.current = all.filter((u) => visited.current.has(u.stage)).map((u) => u.title);
   useEffect(() => () => markSeen(shownRef.current), [markSeen]);
 
   const yes = all.filter((e) => bets.bets[e.title] === 'yes').length;
@@ -908,11 +920,11 @@ const ListScreen: React.FC<
   return (
     <>
       <Header
-        title={area === 'fest' ? tr('Already set', 'Steht fest') : tr('Guesses & what if', 'Vermutungen')}
+        title={tr('Outlook', 'Ausblick')}
         chip={area === 'vermutung' ? tr(`${yes} yes · ${no} never`, `${yes} ja · ${no} niemals`) : undefined}
         onHelp={onHelp}
       />
-      <Hint area={area}>
+      <Hint key={area} area={area}>
         {area === 'fest'
           ? tr(
               'Above you choose: “Confirmed” are official dates, “Emerging” are clear trends without a date. “Remind me” downloads a calendar entry, “Time capsule” seals it until it is due.',
@@ -924,7 +936,7 @@ const ListScreen: React.FC<
             )}
       </Hint>
       <div className="bf-segment" role="tablist" aria-label={tr('Kind', 'Art')}>
-        {pair.map((s) => {
+        {kinds.map((s) => {
           const fresh = all.filter((u) => u.stage === s && !seenAtOpen.has(u.title)).length;
           return (
             <button key={s} type="button" role="tab" aria-selected={s === stage} className={s === stage ? `is-active is-${s}` : ''} onClick={() => {
@@ -1139,6 +1151,8 @@ export const FutureApp: React.FC = () => {
   const [showIntro, setShowIntro] = useState(() => !intro.seen);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [preset, setPreset] = useState<{ year: number; n: number } | undefined>();
+  // A question taken along into the think lab.
+  const [seed, setSeed] = useState<{ question: string; n: number } | undefined>();
   // The start (BootScreen): on every start, and inside RetroMind each time it
   // fades the app in. There it waits for RetroMind's "shown" (at most 8 s).
   const [boot, setBoot] = useState({ on: true, armed: !EMBEDDED, n: 0 });
@@ -1184,6 +1198,7 @@ export const FutureApp: React.FC = () => {
 
   const go = (t: Tab) => {
     if (t !== 'sprung') setPreset(undefined);
+    if (t !== 'labor') setSeed(undefined);
     if (t !== tab) setWarpKey((k) => k + 1);
     setTab(t);
     if (window.location.hash !== `#${t}`) window.history.replaceState(null, '', `#${t}`);
@@ -1207,13 +1222,18 @@ export const FutureApp: React.FC = () => {
     setPreset({ year, n: Date.now() });
   };
 
+  const thinkOn = (question: string) => {
+    setOpened(null);
+    go('labor');
+    setSeed({ question, n: Date.now() });
+  };
+
   const remind = (e: FeedEntry) => {
     downloadEventReminder(e.title, e.date);
     setToast({ text: tr('Calendar file downloaded. Open it and your phone adds the date.', 'Kalenderdatei geladen. Öffne sie, dann trägt dein Handy den Termin ein.') });
   };
 
   const upcoming = feed.feed?.upcoming ?? [];
-  const unseenOf = (stages: Stage[]) => upcoming.filter((u) => stages.includes(u.stage) && !seen.seen.has(u.title)).length;
   const unseen = upcoming.filter((u) => !seen.seen.has(u.title)).length;
   const openCapsules = caps.capsules.filter((c) => c.opensAt <= isoDay() && !c.result).length;
 
@@ -1222,17 +1242,18 @@ export const FutureApp: React.FC = () => {
       { id: 'frueher' as Tab, label: tr('Then', 'Früher') },
       { id: 'jetzt' as Tab, label: tr('Now', 'Jetzt') },
       { id: 'sprung' as Tab, label: tr('Jump', 'Zeitsprung') },
-      { id: 'fest' as Tab, label: tr('Confirmed', 'Steht fest') },
-      { id: 'vermutung' as Tab, label: tr('Guesses', 'Vermutungen') },
+      { id: 'labor' as Tab, label: tr('Think lab', 'Denklabor') },
+      { id: 'fest' as Tab, label: tr('Outlook', 'Ausblick') },
       { id: 'kapsel' as Tab, label: tr('Capsule', 'Zeitkapsel') },
     ],
     []
   );
   const dot: Partial<Record<Tab, boolean>> = {
-    fest: unseenOf(['fixed', 'trend']) > 0,
-    vermutung: unseenOf(['guess', 'whatif']) > 0,
+    fest: unseen > 0,
     kapsel: openCapsules > 0,
   };
+  // Guesses are the second half of the outlook.
+  const here: Tab = tab === 'vermutung' ? 'fest' : tab;
   const shared = { go, onHelp: () => setShowIntro(true), open: setOpened };
 
   return (
@@ -1251,8 +1272,11 @@ export const FutureApp: React.FC = () => {
           />
         )}
         {tab === 'sprung' && <SprungScreen {...shared} preset={preset} feed={feed} caps={caps} bets={bets} unseen={unseen} seen={seen} toCapsule={toCapsule} remind={remind} />}
+        {tab === 'labor' && (
+          <LabScreen onHelp={shared.onHelp} seed={seed} kept={(title) => caps.capsules.some((c) => c.source === title)} toCapsule={toCapsule} jumpTo={jumpTo} />
+        )}
         {(tab === 'fest' || tab === 'vermutung') && (
-          <ListScreen key={tab} {...shared} area={tab} feed={feed} caps={caps} bets={bets} seen={seen} toCapsule={toCapsule} remind={remind} />
+          <ListScreen key={tab} {...shared} start={tab} feed={feed} caps={caps} bets={bets} seen={seen} toCapsule={toCapsule} remind={remind} />
         )}
         {tab === 'kapsel' && <KapselScreen {...shared} draft={draft} setDraft={setDraft} caps={caps} notify={setToast} upcoming={upcoming} />}
       </main>
@@ -1276,10 +1300,10 @@ export const FutureApp: React.FC = () => {
       )}
       <nav className="bf-nav" aria-label={tr('Areas', 'Bereiche')}>
         {nav.map((n) => (
-          <button key={n.id} type="button" aria-current={tab === n.id ? 'page' : undefined} className={tab === n.id ? 'is-active' : ''} onClick={() => go(n.id)}>
+          <button key={n.id} type="button" aria-current={here === n.id ? 'page' : undefined} className={here === n.id ? 'is-active' : ''} onClick={() => go(n.id)}>
             <span className="bf-nav-icon">
-              <Icon d={icons[n.id]} />
-              {dot[n.id] && tab !== n.id && <span className="bf-nav-dot" aria-label={tr('something new', 'etwas Neues')} />}
+              <Icon d={n.id === 'fest' ? icons.ausblick : icons[n.id]} />
+              {dot[n.id] && here !== n.id && <span className="bf-nav-dot" aria-label={tr('something new', 'etwas Neues')} />}
             </span>
             {n.label}
           </button>
@@ -1294,6 +1318,7 @@ export const FutureApp: React.FC = () => {
           onBet={(b) => bets.bet(opened.e.title, b)}
           toCapsule={toCapsule}
           remind={remind}
+          onThink={thinkOn}
           onClose={() => setOpened(null)}
         />
       )}

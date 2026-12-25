@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **2026-12-25 – Neu: das Denklabor (PR #15).** Für alle, die gern zu Ende
+  denken. Stell dein eigenes „Was wäre, wenn …“ (oder nimm die Frage des
+  Tages): Der Bordcomputer zeigt, was direkt folgt, was daraus folgt und was
+  kaum jemand kommen sieht, dazu drei mögliche Verläufe, das stärkste
+  Gegenargument und woran du es heute schon merkst. Bei jeder Folge geht es
+  mit „Weiterdenken“ tiefer, der Gedankenfaden bleibt stehen, und deine
+  Gedanken sind in diesem Browser gespeichert. Unter „Theorien“ drehst du
+  selbst an den Reglern: Zeitdilatation, Andromeda- und Großvater-Paradoxon,
+  Drake-Gleichung, Kardaschow-Skala, Wachstumskurven und Gotts Schätzung, wie
+  lange es etwas noch gibt. Das rechnet dein Handy ganz ohne KI.
+
+- **2026-12-25 – „Ausblick“ fasst zusammen (PR #15).** „Steht fest“ und
+  „Vermutungen“ sind in der Leiste jetzt ein Bereich mit vier Reitern: Steht
+  fest, Zeichnet sich ab, Vermutungen, Was wäre wenn. Aus jedem Eintrag führt
+  „Zu Ende denken“ ins Denklabor.
+
 - **2026-12-23 – Neu: „Früher & heute“ (PR #9).** Ein sechster Bereich ganz
   links zeigt, was früher schwer war und heute ganz leicht geht – durch KI
   und neue Technik: Speisekarte im Ausland lesen, eigene App bauen, altes

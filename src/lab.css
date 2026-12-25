@@ -1,0 +1,104 @@
+/* The think lab (src/LabScreen.tsx, src/LabTheories.tsx). */
+.bf-lab-top { scroll-margin-top: 12px; }
+.bf-lab-back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 44px; margin: -8px 0 -12px; }
+.bf-lab-h { margin: 0 !important; font: 600 16px/22px var(--bf-head) !important; }
+.bf-lab-h.is-second { margin-top: 16px !important; }
+
+.bf-lab-teaser { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; text-align: left; color: var(--bf-violet);
+  border: 1px solid var(--bf-violet); border-radius: 14px; background: linear-gradient(120deg, var(--bf-violet-c), var(--bf-surface)); }
+.bf-lab-teaser span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bf-lab-teaser small { font-size: 12px; line-height: 16px; }
+.bf-lab-teaser strong { font: 600 15px/20px var(--bf-body); color: var(--bf-text); }
+.bf-lab-teaser svg { flex: none; }
+
+.bf-lab-starters button { width: 100%; min-height: 52px; text-align: left; font: 600 15px/21px var(--bf-body); }
+.bf-lab-starters button:hover { border-color: var(--bf-violet); }
+.bf-lab-starters .is-daily { border-color: var(--bf-violet); background: linear-gradient(160deg, var(--bf-violet-c), var(--bf-surface) 80%); font-size: 17px; line-height: 23px; }
+.bf-lab-starters small { display: block; margin-bottom: 4px; font: 500 12px/16px var(--bf-body); color: var(--bf-violet); }
+
+.bf-lab-past { list-style: none; margin: 0; padding: 0; }
+.bf-lab-past li { display: flex; align-items: center; border-bottom: 1px solid var(--bf-outline); }
+.bf-lab-past button { border: 0; background: none; }
+.bf-lab-past li > :first-child { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding: 12px 0; text-align: left; }
+.bf-lab-del { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--bf-muted); }
+
+/* thinking: dominoes fall one after another */
+.bf-lab-wait { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 34px 20px; text-align: center; border-color: var(--bf-violet); }
+.bf-lab-wait strong { font: 600 17px/23px var(--bf-head); }
+.bf-dominoes { display: flex; gap: 15px; height: 60px; align-items: flex-end; padding-right: 20px; }
+.bf-dominoes i { width: 9px; height: 46px; border-radius: 3px; background: linear-gradient(180deg, var(--bf-pink), var(--bf-violet)); transform-origin: 100% 100%; animation: bf-domino 2.8s cubic-bezier(0.5, 0, 0.8, 0.5) calc(var(--i) * 0.13s) infinite; }
+@keyframes bf-domino { 0%, 8% { transform: none; } 22%, 72% { transform: rotate(64deg); } 90%, 100% { transform: none; } }
+
+/* a thought */
+.bf-thought { display: flex; flex-direction: column; gap: 18px; animation: bf-warp-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.bf-thought > section > p { font-size: 15px; line-height: 22px; }
+.bf-trail { display: flex; flex-direction: column; }
+.bf-trail button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 0; border: 0; background: none; text-align: left; font-size: 13px; line-height: 18px; color: var(--bf-muted); }
+.bf-trail svg { flex: none; }
+.bf-order { position: relative; display: flex; flex-direction: column; gap: 10px; padding-left: 20px; --c: var(--bf-cyan); }
+.bf-order.is-2 { --c: var(--bf-hot); }
+.bf-order.is-3 { --c: var(--bf-pink); }
+/* the thread that runs through all three orders */
+.bf-order::before { content: ''; position: absolute; left: 4px; top: 10px; bottom: -28px; width: 2px; background: linear-gradient(var(--c), var(--bf-outline)); }
+.bf-order::after { content: ''; position: absolute; left: 0; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.bf-order.is-3::before { bottom: 0; }
+.bf-order h3 { font: 600 16px/22px var(--bf-head); color: var(--c); }
+.bf-order h4 { margin: 4px 0 0; font: 600 16px/21px var(--bf-body); }
+.bf-order p { font-size: 15px; line-height: 22px; }
+.bf-order .bf-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: -10px; }
+
+.bf-paths { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.bf-paths button { --c: var(--bf-cyan); display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; text-align: left; border: 1px solid var(--bf-outline); border-radius: 12px; background: var(--bf-bg); }
+.bf-paths .is-bright { --c: var(--bf-yes); }
+.bf-paths .is-dark { --c: var(--bf-no); }
+.bf-paths .is-picked { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--bf-bg)); }
+.bf-path-top { display: flex; justify-content: space-between; color: var(--c); }
+.bf-path-top small { font-size: 13px; font-weight: 600; }
+.bf-path-top b { font-size: 13px; }
+.bf-path-bar { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.bf-path-bar i { display: block; height: 100%; border-radius: 3px; background: var(--c); }
+
+/* theories */
+.bf-theory { padding: 0; }
+.bf-theory.is-open { border-color: var(--bf-violet); }
+.bf-theory-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 0; background: none; text-align: left; }
+.bf-theory-head > :nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bf-theory-head strong { font: 600 16px/21px var(--bf-head); }
+.bf-theory-head small { font-size: 13px; line-height: 18px; color: var(--bf-muted); }
+.bf-theory-head svg { flex: none; color: var(--bf-violet); transition: transform 0.2s; }
+.is-open > .bf-theory-head svg { transform: rotate(90deg); }
+.bf-theory-icon { flex: none; font-size: 24px; line-height: 1; }
+.bf-theory-body { display: flex; flex-direction: column; gap: 14px; padding: 2px 16px 16px; }
+.bf-theory-ask { padding-top: 12px; border-top: 1px solid var(--bf-outline); }
+
+.bf-dial { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 19px; color: var(--bf-muted); }
+.bf-dial span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.bf-dial b { color: var(--bf-text); font-weight: 600; }
+.bf-dial input { width: 100%; height: 36px; margin: 0; accent-color: var(--bf-violet); cursor: pointer; touch-action: pan-y; }
+
+.bf-lab-result { padding: 14px; border-radius: 12px; background: var(--bf-violet-c); }
+.bf-lab-result strong { display: block; font: 700 21px/27px var(--bf-head); color: var(--bf-violet); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bf-lab-result p { margin-top: 6px; font-size: 15px; line-height: 22px; }
+
+.bf-lab-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bf-lab-picks.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bf-lab-picks button { min-height: 48px; padding: 6px 10px; border: 1px solid var(--bf-outline); border-radius: 10px; background: var(--bf-bg); font-size: 13px; line-height: 17px; font-weight: 600; text-align: left; }
+.bf-lab-picks.is-three button { text-align: center; }
+.bf-lab-picks .is-active { border-color: var(--bf-violet); color: var(--bf-violet); }
+
+.bf-kard { position: relative; height: 54px; margin: 0 10px; }
+.bf-kard::before { content: ''; position: absolute; left: 0; right: 0; top: 30px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--bf-cyan) 24.4%, var(--bf-outline) 24.4%); }
+.bf-kard i { position: absolute; top: 24px; width: 16px; margin-left: -8px; padding-top: 16px; text-align: center; font: 700 12px/14px var(--bf-mono); color: var(--bf-muted); }
+.bf-kard i::before { content: ''; position: absolute; left: 7px; top: 1px; width: 2px; height: 14px; background: var(--bf-muted); }
+.bf-kard-now { position: absolute; top: 0; transform: translateX(-50%); font: 700 13px/18px var(--bf-mono); color: var(--bf-cyan); }
+.bf-kard-now::after { content: ''; position: absolute; left: 50%; top: 26px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--bf-cyan); }
+
+.bf-curves { display: block; width: 100%; overflow: hidden; border-bottom: 1px solid var(--bf-outline); }
+.bf-curves path { fill: none; stroke-width: 3; stroke-linecap: round; }
+.bf-curves .is-exp { stroke: var(--bf-hot); }
+.bf-curves .is-s { stroke: var(--bf-cyan); }
+.bf-curves .is-limit { stroke: var(--bf-muted); stroke-width: 1; stroke-dasharray: 4 5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-thought, .bf-dominoes i { animation: none; }
+}

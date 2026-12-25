@@ -81,10 +81,20 @@ Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   dort springst du weiter oder zurück ins Heute. Darunter „Dein nächster
   Schritt“ und „Die Strecke vor dir“: alle Einträge als Lichter auf einer
   Linie von heute bis 2100, ein Tipp springt in die Nähe.
-- **Steht fest:** „Steht fest“ (bestätigte Termine nach heute, mit
+- **Denklabor** ([`src/LabScreen.tsx`](src/LabScreen.tsx),
+  [`src/lab.ts`](src/lab.ts), [`api/think.js`](api/think.js)): ein eigenes
+  „Was wäre, wenn …“ zu Ende gedacht: Folgen in drei Stufen, drei Verläufe
+  mit Wahrscheinlichkeit (einen davon tippen), Gegenargument, Anzeichen und
+  Anschlussfrage. Jede Folge lässt sich „Weiterdenken“, der Gedankenfaden
+  geht mit; die letzten 24 Gedanken bleiben im Browser. Jeder Tag hat seine
+  Frage. **Theorien** ([`src/LabTheories.tsx`](src/LabTheories.tsx)): sieben
+  zum Selberdrehen, ohne KI gerechnet (Zeitdilatation, Andromeda-Paradoxon,
+  Großvater-Paradoxon, Drake/Fermi, Kardaschow, Exponential- gegen S-Kurve,
+  Gotts Schätzung).
+- **Ausblick, erste Hälfte:** „Steht fest“ (bestätigte Termine nach heute, mit
   Kalender-Erinnerung als .ics) und „Zeichnet sich ab“ (klare Trends, grobes
   Jahr). Beides nur aus Quellen; die Quellen stehen darunter.
-- **Vermutungen:** „Vermutungen“ (was der Bordcomputer für wahrscheinlich
+- **Ausblick, zweite Hälfte:** „Vermutungen“ (was der Bordcomputer für wahrscheinlich
   hält, mit blinkendem Prozent-Balken) und „Was wäre wenn“ (mutige Gedankenspiele bis
   ca. 75 Jahre voraus). Zu jeder Karte „Glaub ich“ oder „Niemals“ (nochmal
   tippen nimmt es zurück); oben steht, wie viele Ja und Niemals du hast.
