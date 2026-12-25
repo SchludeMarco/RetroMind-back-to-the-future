@@ -76,12 +76,16 @@ export function useThoughts() {
       setLoading(q);
       setError('');
       try {
-        const res = await fetch('/api/think', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...guestHeaders() },
-          body: JSON.stringify({ lang: LANG, question: q, trail: trail.map((id) => all.current.find((t) => t.id === id)?.title).filter(Boolean) }),
-          signal: AbortSignal.timeout(58000),
-        });
+        const signal = AbortSignal.timeout(58000);
+        // A ready-made question is the same for everyone: one shared answer. Your own stays out of the address.
+        const res = !trail.length && STARTERS.includes(q)
+          ? await fetch(`/api/think?${new URLSearchParams({ lang: LANG, question: q })}`, { headers: { ...guestHeaders() }, signal })
+          : await fetch('/api/think', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...guestHeaders() },
+              body: JSON.stringify({ lang: LANG, question: q, trail: trail.map((id) => all.current.find((t) => t.id === id)?.title).filter(Boolean) }),
+              signal,
+            });
         if (res.status === 401 && EMBEDDED) tellRetroMind({ type: 'rm-tt:expired' });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data?.chain?.length) throw new Error(data?.error || String(res.status));

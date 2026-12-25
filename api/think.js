@@ -9,7 +9,9 @@
 //
 // chain: the consequences in three orders, two each; every one can be thought
 // further, `trail` then holds the thoughts that led there. A POST, because the
-// question is the guest's own text and does not belong in an address. All of it
+// question is the guest's own text and does not belong in an address. Only the
+// app's ready-made questions come as GET ?lang=&question=, so all guests share
+// one answer for a day from Vercel's cache. All of it
 // is speculation and labelled as such in the app. The guest gate in
 // middleware.js runs first.
 
@@ -99,8 +101,16 @@ export function shape(d, thisYear) {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
-  const body = req.body && typeof req.body === "object" ? req.body : {};
+  if (req.method !== "POST" && req.method !== "GET") return res.status(405).json({ error: "method_not_allowed" });
+  const shared = req.method === "GET";
+  const body = shared ? req.query || {} : req.body && typeof req.body === "object" ? req.body : {};
+  const answer = (out) => {
+    if (shared) {
+      res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+      res.setHeader("Vercel-CDN-Cache-Control", "max-age=86400, stale-while-revalidate=604800");
+    }
+    return res.status(200).json(out);
+  };
   const de = body.lang === "de";
   const question = clip(body.question, 300);
   const trail = (Array.isArray(body.trail) ? body.trail : []).slice(-5).map((t) => clip(t, 160)).filter(Boolean);
@@ -108,7 +118,7 @@ export default async function handler(req, res) {
 
   const key = JSON.stringify([de, question.toLowerCase(), trail]);
   const known = recent.get(key);
-  if (known) return res.status(200).json(known);
+  if (known) return answer(known);
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ error: "not_configured" });
@@ -122,7 +132,7 @@ export default async function handler(req, res) {
     if (!out) throw new Error("incomplete answer");
     recent.set(key, out);
     if (recent.size > KEEP) recent.delete(recent.keys().next().value);
-    return res.status(200).json(out);
+    return answer(out);
   } catch (err) {
     // The message only, never the guest's question.
     console.error("think AI failed:", err?.message || err);
