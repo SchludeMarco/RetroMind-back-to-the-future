@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **2026-12-29 – Wirklich jede Aktion ist zu spüren und zu sehen (PR #NNN).**
+- **2026-12-29 – Wirklich jede Aktion ist zu spüren und zu sehen (PR #17).**
   Auch beim Wischen, Scrollen und Schreiben, bei langem Drücken, bei der
   Auswahl aus einer Liste und bei der Zurück-Taste vibriert das Handy, und
   der Bildschirm wackelt mit.
