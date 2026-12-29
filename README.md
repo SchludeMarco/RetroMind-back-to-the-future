@@ -144,6 +144,8 @@ zurückschickt; der Code wird serverseitig mit dem eigenen Schlüssel
 eingelöst. In Omni Admin heißt die App `back-to-the-future`.
 Vorschau-Deployments schützt Vercel selbst. Fehlt `APPS_GUEST_SECRET`, bleibt
 die App zu.
+- **Spürbar** – jeder Tipp, jeder Regler und jeder Zeitsprung vibriert
+  ([`src/haptics.ts`](src/haptics.ts)); in RetroMind gilt dessen Vibrationsschalter.
 
 ## Einrichten (Vercel)
 
