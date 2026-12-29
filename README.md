@@ -103,6 +103,8 @@ Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   schüttelt sich, die Karte flackert rot. Umschalten zwischen den beiden
   Arten klickt kurz. Alle Töne hängen am Schalter „Sound an/aus“ in der
   Maschine.
+- **Spürbar** – jeder Tipp, jeder Regler und jeder Zeitsprung vibriert
+  ([`src/haptics.ts`](src/haptics.ts)); in RetroMind gilt dessen Vibrationsschalter.
 - **Zeitkapsel:** eigene Prognosen für 1, 5, 10 oder 25 Jahre verschließen;
   der Inhalt bleibt bis zum Stichtag verborgen. Jede Karte aus den anderen
   Bereichen lässt sich ebenfalls hineinlegen (geht in ihrem Jahr auf).

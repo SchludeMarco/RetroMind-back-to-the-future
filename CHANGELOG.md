@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **2026-12-29 – Jeder Tipp ist zu spüren (PR #16).** Das Handy vibriert jetzt
+  bei jedem Knopf, jeder Karte und jedem Regler, und die Zeitsprünge sind
+  kräftiger. In RetroMind gilt dafür dessen Schalter „Vibration an/aus“.
+
 - **2026-12-25 – Neu: das Denklabor (PR #15).** Für alle, die gern zu Ende
   denken. Stell dein eigenes „Was wäre, wenn …“ (oder nimm die Frage des
   Tages): Der Bordcomputer zeigt, was direkt folgt, was daraus folgt und was

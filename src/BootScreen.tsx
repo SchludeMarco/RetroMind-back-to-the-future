@@ -15,6 +15,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { tr } from './i18n';
+import { vibrate } from './haptics';
 import { audioAllowed, playBoot } from './bootSound';
 import { soundOn } from './jumpSound';
 
@@ -87,7 +88,7 @@ export const BootScreen: React.FC<{
     if (stage === 'gate') {
       // Right from the tap, so the browser lets the sound through.
       playBoot();
-      navigator.vibrate?.(20);
+      vibrate(20);
       setStage('run');
     } else if (stage === 'run') setStage('out');
   };

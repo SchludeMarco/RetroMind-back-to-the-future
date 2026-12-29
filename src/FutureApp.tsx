@@ -11,6 +11,7 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-700.css';
 import './future.css';
 import { EMBEDDED, START_AREA, onRetroMind, tellRetroMind } from './embed';
+import { vibrate } from './haptics';
 import { Header, Hint, Icon, icons } from './ui';
 import { NowScreen, NowTeaser } from './NowScreen';
 import { ThenNowScreen } from './ThenNowScreen';
@@ -563,7 +564,7 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
     setPassing([]);
     setShown(from);
     playJump(CHARGE_MS / 1000, WARP_MS / 1000);
-    navigator.vibrate?.(30);
+    vibrate(30);
     const t0 = performance.now();
     let lastYear = from;
     let warped = false;
@@ -578,7 +579,7 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
           warped = true;
           setEnergy(100);
           setPhase('warp');
-          navigator.vibrate?.([20, 40, 60]);
+          vibrate([20, 40, 60]);
         }
         const w = Math.min(1, (t - CHARGE_MS) / WARP_MS);
         // Slow start, full speed in the middle, braking before the target.
@@ -597,7 +598,7 @@ const SprungScreen: React.FC<ScreenProps & { preset?: { year: number; n: number 
           setShown(to);
           setLanded(to);
           setPhase('arrived');
-          navigator.vibrate?.(80);
+          vibrate(80);
           timers.current.push(
             window.setTimeout(() => {
               if (home) land();
