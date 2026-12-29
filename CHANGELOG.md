@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **2026-12-29 – Wirklich jede Aktion ist zu spüren und zu sehen (PR #NNN).**
+  Auch beim Wischen, Scrollen und Schreiben, bei langem Drücken, bei der
+  Auswahl aus einer Liste und bei der Zurück-Taste vibriert das Handy, und
+  der Bildschirm wackelt mit.
+
 - **2026-12-29 – Jeder Tipp ist zu spüren (PR #16).** Das Handy vibriert jetzt
   bei jedem Knopf, jeder Karte und jedem Regler, und die Zeitsprünge sind
   kräftiger. In RetroMind gilt dafür dessen Schalter „Vibration an/aus“.
