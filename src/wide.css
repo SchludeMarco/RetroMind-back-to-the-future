@@ -1,0 +1,155 @@
+/* Back to the Future on a computer (Marco, 2026-12-31): the whole width of the
+   screen instead of a phone-wide strip in the middle. Only on wide, lying
+   screens; phones and upright tablets never see it. .bf-main carries the area
+   as is-tab-… (FutureApp.tsx). */
+@media (min-width: 900px) and (min-height: 540px) and (min-aspect-ratio: 1/1) {
+  .bf-app { max-width: none; }
+  .bf-main { max-width: 1560px; margin: 0 auto; padding: 20px 40px 130px; gap: 22px; }
+  .bf-main > * { min-width: 0; }
+
+  /* the header in one line */
+  .bf-header { align-items: center; margin: 0; padding: 4px 0 16px; }
+  .bf-header-main { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 22px; }
+  .bf-header h1 { grid-row: 1 / span 2; grid-column: 2; padding-left: 22px; border-left: 1px solid var(--bf-outline); font-size: 38px; line-height: 50px; }
+  .bf-header-side { margin-top: 0; }
+
+  /* all lists of cards side by side */
+  .bf-main .bf-stack:not([aria-busy], .bf-lab-starters) { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+  .bf-future { display: flex; flex-direction: column; }
+  .bf-future > .bf-card-open { flex: 1; }
+  .bf-segment { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+
+  /* time jump: the machine large on the left, what comes next on the right */
+  .bf-main.is-tab-sprung { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-auto-flow: dense; align-content: start; }
+  .is-tab-sprung > * { grid-column: 2; }
+  .is-tab-sprung > :is(.bf-header, .bf-hint, .bf-arrival, .bf-strip-card) { grid-column: 1 / -1; }
+  .is-tab-sprung > .bf-header { grid-row: 1; }
+  .is-tab-sprung > .bf-hint { grid-row: 2; }
+  .is-tab-sprung > .bf-machine { grid-column: 1; grid-row: 3 / span 3; min-height: min(48vh, 520px); justify-content: center; gap: 22px; padding: 30px 34px; }
+  .is-tab-sprung > .bf-arrival { grid-row: 6; }
+  .is-tab-sprung > .bf-strip-card { grid-row: 7; }
+  .is-tab-sprung > .bf-next { justify-content: center; }
+  .bf-readouts { gap: 18px; }
+  .bf-readout { padding: 16px 22px; }
+  .bf-readout-label { font-size: 12px; line-height: 16px; }
+  .bf-readout-value { font-size: clamp(56px, 5.6vw, 96px); line-height: 1.1; }
+  .bf-readout.is-now { justify-content: space-between; }
+  .bf-readout.is-now .bf-readout-value { font-size: clamp(34px, 3.2vw, 56px); line-height: 1.3; }
+  .bf-charge { height: 10px; border-radius: 5px; }
+  .bf-jumps { gap: 12px; }
+  .bf-jumps button { min-height: 56px; font-size: 18px; }
+  .bf-engage { min-height: 68px; font-size: 21px; }
+  .bf-machine .bf-grid { background-size: 54px 54px; animation-name: bf-grid-wide; }
+  @keyframes bf-grid-wide { to { background-position: 0 54px, 0 0; } }
+
+  /* now: "Have it told" and the topics share one line */
+  .bf-main.is-tab-jetzt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-content: start; align-items: center; }
+  .is-tab-jetzt > * { grid-column: 1 / -1; }
+  .is-tab-jetzt > .bf-cast-start:has(+ .bf-now-filter) { grid-column: 1; }
+  .is-tab-jetzt > .bf-now-filter { grid-column: 2; }
+
+  /* now: the first story twice as wide, the others around it */
+  .bf-now-list .bf-story.is-hero { grid-column: span 2; }
+  .bf-now-list .bf-story:not(.is-hero) .bf-card-open { flex-direction: column; height: 100%; }
+  .bf-now-list .bf-story:not(.is-hero) .bf-now-visual { width: 100%; min-height: 0; aspect-ratio: 16 / 9; }
+  .bf-now-list .bf-story:not(.is-hero) .bf-now-badge { left: 8px; right: auto; bottom: 8px; padding: 3px 8px; font-size: 10px; }
+  .bf-now-list .bf-story.is-hero { grid-row: span 2; }
+  .bf-story.is-hero .bf-card-open { height: 100%; }
+  .bf-story.is-hero .bf-now-visual { flex: 1 1 auto; }
+  .bf-story.is-hero .bf-story-body { flex: none; padding: 18px 22px 20px; }
+  .bf-story.is-hero h3 { font-size: 28px; line-height: 34px; }
+  .bf-now-filter { flex-wrap: wrap; margin: 0; padding: 0; }
+
+  /* then & now: years on the left, the choice on the right */
+  .bf-main.is-tab-frueher { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; }
+  .is-tab-frueher > * { grid-column: 1 / -1; }
+  .is-tab-frueher > .bf-tn-hero { grid-column: 1; justify-content: center; gap: 18px; padding: 24px 28px; }
+  .is-tab-frueher > .bf-tn-controls { grid-column: 2; }
+  .bf-tn-year { font-size: clamp(48px, 4.6vw, 80px); }
+  .bf-tn-arrow { height: 4px; }
+  .bf-tn-cats { flex-wrap: wrap; }
+  .bf-leap .bf-actions { margin-top: auto; }
+
+  /* think lab: ask on the left, ideas on the right */
+  .bf-main.is-tab-labor:has(> .bf-form) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; }
+  .is-tab-labor:has(> .bf-form) > * { grid-column: 1 / -1; }
+  .is-tab-labor > .bf-form { grid-column: 1; padding: 24px; }
+  .is-tab-labor > .bf-form + section { grid-column: 2; }
+  .bf-form textarea { min-height: 150px; font-size: 16px; line-height: 24px; }
+  .is-tab-labor > .bf-stack.bf-stage-in { align-items: start; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
+  /* a thought: the three steps next to each other, joined by the thread */
+  .bf-thought { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; align-items: start; }
+  .bf-thought > * { grid-column: 1 / -1; }
+  .bf-thought > .bf-order { grid-column: span 2; padding: 26px 0 0; }
+  .bf-order::before { left: 5px; right: -22px; top: 8px; bottom: auto; width: auto; height: 2px; background: linear-gradient(90deg, var(--c), var(--bf-outline)); }
+  .bf-order::after { top: 4px; }
+  .bf-order.is-3::before { right: 0; }
+  .bf-paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* time capsule: write on the left, the capsules and points on the right */
+  .bf-main.is-tab-kapsel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; grid-template-rows: auto auto; align-content: start; align-items: start; }
+  .is-tab-kapsel > * { grid-column: 2; }
+  .is-tab-kapsel > :is(.bf-header, .bf-hint) { grid-column: 1 / -1; }
+  .is-tab-kapsel > .bf-form { grid-column: 1; grid-row: 3 / span 4; padding: 24px; gap: 16px; }
+  .bf-main.is-tab-kapsel .bf-stack { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .is-tab-kapsel .bf-pills button { min-height: 50px; font-size: 14px; }
+
+  /* sheets in the middle of the screen */
+  .bf-sheet-back { align-items: center; padding: 24px; }
+  .bf-sheet { width: min(860px, 100%); max-height: calc(100dvh - 48px); padding: 28px 32px; border-radius: 20px; border: 1px solid var(--bf-outline); }
+  .bf-sheet.bf-story-sheet { padding-top: 0; }
+  .bf-story-sheet-top { margin: 0 -32px 4px; }
+  .bf-story-sheet-top .bf-now-visual.is-big { aspect-ratio: 21 / 9; }
+  .bf-detail-title { font-size: 26px; line-height: 32px; }
+  .bf-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+
+  /* the bar: a floating console */
+  .bf-nav { bottom: 14px; width: min(780px, calc(100% - 48px)); padding: 8px 10px; border: 1px solid var(--bf-outline); border-radius: 20px; box-shadow: 0 10px 40px rgb(0 0 0 / 0.55), 0 0 30px rgb(255 62 165 / 0.14); }
+  .bf-nav button { font-size: 13px; }
+  .bf-toast { bottom: 112px; }
+
+  /* the start and the jump */
+  .bf-boot-core { width: min(44vh, 26vw); }
+  .bf-boot-name { width: min(46vw, 80vh); }
+  .bf-boot-gate { font-size: 20px; padding: 18px 38px; }
+  .bf-tunnel-hud { width: min(60vw, 640px); gap: 20px; }
+  .bf-tunnel-year { padding: 26px 48px; }
+  .bf-tunnel-year strong { font-size: clamp(90px, 20vmin, 190px); }
+  .bf-tunnel-passing li, .bf-tunnel-log li { font-size: 17px; }
+
+  /* the broadcast: picture and text side by side */
+  .bf-cast > * { width: min(max(1280px, 76vw), 100%); }
+  .bf-cast-stage.is-now, .bf-cast-stage:has(> .bf-now-visual) { flex-direction: row; align-items: center; gap: 40px; }
+  .bf-cast-stage > .bf-now-visual.is-big { flex: 1.35; }
+  .bf-cast-stage > .bf-cast-text { flex: 1; }
+  .bf-cast-text h2 { font-size: 34px; line-height: 42px; }
+  .bf-cast-text p { font-size: 18px; line-height: 28px; }
+  .bf-cast-year { font-size: clamp(110px, 24vmin, 240px); }
+  .bf-cast-future h2 { font-size: 32px; line-height: 40px; }
+}
+
+/* Low laptop screens: the big button has to stay above the bar. */
+@media (min-width: 900px) and (min-height: 540px) and (max-height: 800px) and (min-aspect-ratio: 1/1) {
+  .bf-main { padding-top: 10px; gap: 16px; }
+  .bf-header { padding-bottom: 10px; }
+  .bf-header h1 { font-size: 30px; line-height: 44px; }
+  .is-tab-sprung > .bf-hint { grid-row: 8; }
+  .is-tab-sprung > .bf-machine { grid-row: 2 / span 3; min-height: 0; gap: 12px; padding: 18px 22px; }
+  .bf-readout { padding: 10px 18px; }
+  .bf-readout-value { font-size: clamp(44px, 9vh, 72px); }
+  .bf-readout.is-now .bf-readout-value { font-size: clamp(30px, 6vh, 48px); }
+  .bf-jumps button { min-height: 46px; }
+  .bf-engage { min-height: 56px; font-size: 18px; }
+}
+
+/* On a big screen everything a little larger, so it reads well from a chair. */
+@media (min-width: 1400px) and (min-height: 700px) and (min-aspect-ratio: 1/1) {
+  .bf-main, .bf-sheet, .bf-nav { zoom: 1.14; }
+  .bf-main .bf-sheet { zoom: 1; }
+  .bf-sheet { max-height: calc((100dvh - 48px) / 1.14); }
+}
+@media (min-width: 2200px) and (min-height: 1000px) and (min-aspect-ratio: 1/1) {
+  .bf-main, .bf-sheet, .bf-nav { zoom: 1.35; }
+  .bf-main .bf-sheet { zoom: 1; }
+  .bf-sheet { max-height: calc((100dvh - 48px) / 1.35); }
+}

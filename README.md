@@ -36,6 +36,9 @@ RetroMind den Fortschritt. Der Zeitsprung öffnet die App danach aus dem
 Cache, ohne dass das Handy alles auf einmal laden muss. Während Animationen
 in RetroMind pausiert das Vorladen.
 
+**Am Computer** nutzt die App die ganze Bildschirmbreite
+([`src/wide.css`](src/wide.css)); Handy und Hochkant-Tablet sehen davon nichts.
+
 Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
 
 - **Früher & heute:** Was früher mühsam war und heute leicht geht – dank KI

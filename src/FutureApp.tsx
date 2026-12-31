@@ -19,6 +19,8 @@ import { LabScreen, LabTeaser } from './LabScreen';
 import { LANG, LOCALE, setLang, tr } from './i18n';
 import { playJump, playPick, setSoundOn, soundOn } from './jumpSound';
 import { BootScreen } from './BootScreen';
+// Last, so it wins: how it all spreads out on a computer.
+import './wide.css';
 import {
   daysUntil,
   downloadEventReminder,
@@ -1260,7 +1262,7 @@ export const FutureApp: React.FC = () => {
   return (
     <div className={`bf-app${EMBEDDED ? ' is-embedded' : ''}`}>
       <div className="bf-sky" aria-hidden="true" />
-      <main className="bf-main" key={warpKey}>
+      <main className={`bf-main is-tab-${here}`} key={warpKey}>
         {tab === 'frueher' && <ThenNowScreen onHelp={shared.onHelp} jumpTo={jumpTo} />}
         {tab === 'jetzt' && (
           <NowScreen
