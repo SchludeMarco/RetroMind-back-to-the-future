@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **2026-12-31 – Auf dem PC in voller Breite (PR #18).** Am Computer war die
+  App nur ein schmaler Streifen in der Mitte. Jetzt steht die Zeitmaschine
+  groß links und das Nächste daneben, Meldungen, Karten und Vermutungen liegen
+  in mehreren Spalten, im Denklabor laufen die drei Folgen nebeneinander, und
+  die Leiste schwebt unten in der Mitte. Am Handy bleibt alles, wie es war.
+  Dazu behoben: Bei einer geöffneten Meldung unter „Jetzt“ verdeckt die Leiste
+  die letzten Knöpfe nicht mehr.
+
 - **2026-12-29 – Wirklich jede Aktion ist zu spüren und zu sehen (PR #17).**
   Auch beim Wischen, Scrollen und Schreiben, bei langem Drücken, bei der
   Auswahl aus einer Liste und bei der Zurück-Taste vibriert das Handy, und

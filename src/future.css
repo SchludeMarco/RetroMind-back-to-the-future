@@ -355,6 +355,8 @@
 .bf-nav-dot { position: absolute; top: 2px; right: 8px; width: 8px; height: 8px; border-radius: 4px; background: var(--bf-pink); box-shadow: 0 0 6px var(--bf-pink); }
 
 /* intro sheet */
+/* A sheet that lies inside the area (a story under "Now") covers the bottom bar, too. */
+.bf-main:has(.bf-sheet-back) { z-index: 30; }
 .bf-sheet-back { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; background: var(--bf-scrim); animation: bf-fade 0.25s; }
 @keyframes bf-fade { from { opacity: 0; } }
 .bf-sheet { width: min(560px, 100%); max-height: 92dvh; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
