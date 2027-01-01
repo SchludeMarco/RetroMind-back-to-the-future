@@ -5,9 +5,12 @@
 //   bridge()     a rising whoosh from today to the year a story leads to
 //   pad          a soft synth drone under the broadcast
 //   speak()      the on-board computer reads a story aloud (the browser's own
-//                voice, Web Speech API, so it needs no key and costs nothing)
+//                voice, Web Speech API, or the phone's in RetroMind's Android
+//                app, so it needs no key and costs nothing)
 // All synthesized, own sounds; silent when "Sound off" is set in the machine.
 
+import { useSyncExternalStore } from 'react';
+import { onRetroMind, tellRetroMind } from './embed';
 import { LANG } from './i18n';
 import { audio, noise, soundOn } from './jumpSound';
 
@@ -157,7 +160,76 @@ export function startPad(): () => void {
 
 /* ---------- the voice ---------- */
 
-export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+const hasWebVoice = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+
+/**
+ * Who reads aloud (Marco, 2027-01-01: "Dieser Browser hat keine Stimme"):
+ *   web      the browser's own voice
+ *   native   the phone's voice, lent by RetroMind's Android app, whose WebView
+ *            has no Web Speech API (lib/nativeVoice.ts there)
+ *   update   RetroMind's Android app, but an older APK without the voice
+ *   missing  the phone has no voice for this language installed
+ *   none     a browser without a voice
+ */
+export type VoiceMode = 'web' | 'native' | 'update' | 'missing' | 'none';
+let mode: VoiceMode = hasWebVoice ? 'web' : 'none';
+const modeListeners = new Set<() => void>();
+function setMode(m: VoiceMode) {
+  if (m === mode) return;
+  mode = m;
+  modeListeners.forEach((fn) => fn());
+}
+export function useVoiceMode(): VoiceMode {
+  return useSyncExternalStore(
+    (fn) => {
+      modeListeners.add(fn);
+      return () => void modeListeners.delete(fn);
+    },
+    () => mode
+  );
+}
+
+let sayId = 0;
+let onSaid: ((result: 'done' | 'missing' | 'failed') => void) | null = null;
+onRetroMind((msg) => {
+  if (msg.type === 'rm-tt:voice' && !hasWebVoice) setMode(msg.state === 'native' ? 'native' : 'update');
+  else if (msg.type === 'rm-tt:said' && msg.id === sayId) onSaid?.(msg.result);
+});
+
+/** Without a voice: long enough to read the text. */
+function readingTime(text: string, onEnd: () => void): () => void {
+  const t = window.setTimeout(onEnd, Math.min(12000, 2500 + text.length * 45));
+  return () => window.clearTimeout(t);
+}
+
+/** The phone's voice, through RetroMind. */
+function speakNative(text: string, onEnd: () => void): () => void {
+  const id = ++sayId;
+  let stop = () => {};
+  const over = () => {
+    window.clearTimeout(safety);
+    onSaid = null;
+  };
+  // The engine may need a moment the first time.
+  const safety = window.setTimeout(() => {
+    over();
+    onEnd();
+  }, 8000 + text.length * 110);
+  onSaid = (result) => {
+    over();
+    if (result === 'done') return onEnd();
+    if (result === 'missing') setMode('missing');
+    stop = readingTime(text, onEnd);
+  };
+  tellRetroMind({ type: 'rm-tt:say', id, text, lang: LANG });
+  return () => {
+    stop();
+    window.clearTimeout(safety);
+    if (id !== sayId || !onSaid) return;
+    onSaid = null;
+    tellRetroMind({ type: 'rm-tt:hush' });
+  };
+}
 
 function voice(): SpeechSynthesisVoice | undefined {
   const want = LANG === 'de' ? 'de' : 'en';
@@ -170,10 +242,9 @@ function voice(): SpeechSynthesisVoice | undefined {
 
 /** Reads the text aloud; calls onEnd when done (or right away without a voice). */
 export function speak(text: string, onEnd: () => void): () => void {
-  if (!canSpeak || !soundOn()) {
-    const t = window.setTimeout(onEnd, Math.min(12000, 2500 + text.length * 45));
-    return () => window.clearTimeout(t);
-  }
+  // "missing" asks again: the voice may have been installed meanwhile.
+  if (soundOn() && (mode === 'native' || mode === 'missing')) return speakNative(text, onEnd);
+  if (mode !== 'web' || !soundOn()) return readingTime(text, onEnd);
   const synth = window.speechSynthesis;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -201,5 +272,6 @@ export function speak(text: string, onEnd: () => void): () => void {
 }
 
 export function stopSpeaking() {
-  if (canSpeak) window.speechSynthesis.cancel();
+  if (hasWebVoice) window.speechSynthesis.cancel();
+  else if (onSaid) tellRetroMind({ type: 'rm-tt:hush' });
 }

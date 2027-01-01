@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LOCALE, tr } from './i18n';
 import { NowArt, catColor } from './NowArt';
-import { blip, bridge, canSpeak, speak, startPad, stopSpeaking, tuneIn } from './nowSound';
+import { blip, bridge, speak, startPad, stopSpeaking, tuneIn, useVoiceMode } from './nowSound';
 import { playPick, soundOn } from './jumpSound';
+import { tellRetroMind } from './embed';
 import { daysUntil, isoDay, type Bet, type FeedEntry, type NowCat, type NowStory, useNow } from './store';
 import { Header, Hint, Icon, icons } from './ui';
 
@@ -16,6 +17,29 @@ import { Header, Hint, Icon, icons } from './ui';
 // show from the future: pictures, captions, a voice and a soft synth
 // underneath. The live news video moved into RetroMind's wall calendar
 // "Gegenwart" (Marco, 2026-12-22).
+
+/** Why nothing can be heard, and what helps (only while the sound is on). */
+const VoiceNote: React.FC = () => {
+  const mode = useVoiceMode();
+  if (!soundOn() || mode === 'web' || mode === 'native') return null;
+  if (mode === 'update')
+    return (
+      <div className="bf-voice-note">
+        <p className="bf-muted bf-small">{tr('The voice comes with the new RetroMind app. Install it once, then it reads to you.', 'Die Stimme kommt mit der neuen RetroMind-App. Einmal installieren, dann wird vorgelesen.')}</p>
+        <button type="button" className="bf-btn bf-btn-hot" onClick={() => tellRetroMind({ type: 'rm-tt:get-app' })}>
+          <Icon d={icons.speaker} size={16} />
+          {tr('Get the new app', 'Neue App laden')}
+        </button>
+      </div>
+    );
+  return (
+    <p className="bf-muted bf-small bf-cast-note">
+      {mode === 'missing'
+        ? tr('Your phone has no English voice yet. Install it in the phone’s settings under “Text-to-speech output”.', 'Deinem Handy fehlt noch die deutsche Stimme. Du installierst sie in den Handy-Einstellungen unter „Text-in-Sprache-Ausgabe“.')
+        : tr('This browser has no voice, so the captions run on their own.', 'Dieser Browser hat keine Stimme, darum laufen die Texte von allein.')}
+    </p>
+  );
+};
 
 type NowData = ReturnType<typeof useNow>;
 
@@ -229,6 +253,7 @@ const StorySheet: React.FC<{
           </section>
         )}
 
+        <VoiceNote />
         <div className="bf-actions bf-detail-actions">
           <button type="button" className={`bf-btn ${reading ? 'is-done' : ''}`} onClick={read} aria-pressed={reading}>
             <Icon d={reading ? icons.pause : icons.speaker} size={16} />
@@ -475,7 +500,7 @@ const Broadcast: React.FC<{ stories: NowStory[]; jumpTo: (year: number) => void;
         </button>
       </div>
       {!soundOn() && <p className="bf-muted bf-small bf-cast-note">{tr('Sound is off (switch in the time machine), so the captions run on their own.', 'Sound ist aus (Schalter in der Zeitmaschine), darum laufen die Texte von allein.')}</p>}
-      {soundOn() && !canSpeak && <p className="bf-muted bf-small bf-cast-note">{tr('This browser has no voice, so the captions run on their own.', 'Dieser Browser hat keine Stimme, darum laufen die Texte von allein.')}</p>}
+      <VoiceNote />
     </div>,
     document.body
   );

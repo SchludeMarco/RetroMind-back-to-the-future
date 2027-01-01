@@ -60,7 +60,8 @@ Sechs Bereiche in der Leiste unten ([`src/FutureApp.tsx`](src/FutureApp.tsx)):
   Wikipedia (nur frei lizenziert, mit Nachweis) oder eine eigene animierte
   Neon-Szene je Thema ([`src/NowArt.tsx`](src/NowArt.tsx)). Eine
   Lichtbrücke läuft von HEUTE ins Zieljahr. Antippen öffnet die Meldung mit
-  „Warum das wichtig ist“, „Wohin das führt“, Vorlesen (Stimme des Browsers),
+  „Warum das wichtig ist“, „Wohin das führt“, Vorlesen (Stimme des Browsers,
+  in RetroMinds Android-App die des Handys),
   Glaub ich/Niemals, Zeitkapsel, Quelle und **„Sprung nach …“**: die
   Zeitmaschine startet und springt direkt in das Jahr. **„Erzählen lassen“**
   spielt alle Meldungen wie Nachrichten aus der Zukunft ab: Bild mit langsamer

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **2027-01-01 – Vorlesen klappt jetzt auch in der Android-App (PR #19).**
+  Bisher stand dort nur „Dieser Browser hat keine Stimme“. Jetzt liest die
+  Stimme deines Handys die Meldungen vor, auch bei „Erzählen lassen“. Dafür
+  braucht es einmal die neue RetroMind-App; ist noch die alte installiert,
+  führt ein Knopf direkt zum Download.
+
 - **2026-12-31 – Auf dem PC in voller Breite (PR #18).** Am Computer war die
   App nur ein schmaler Streifen in der Mitte. Jetzt steht die Zeitmaschine
   groß links und das Nächste daneben, Meldungen, Karten und Vermutungen liegen

@@ -75,7 +75,11 @@ try {
   parentOrigin = PARENT_ORIGINS[0];
 }
 
-export type ToRetroMind = { type: 'rm-tt:ready' } | { type: 'rm-tt:close' } | { type: 'rm-tt:expired' } | { type: 'rm-tt:area'; area: string } | { type: 'rm-tt:buzz'; pattern: number[]; tick?: boolean | 'still' };
+export type ToRetroMind = { type: 'rm-tt:ready' } | { type: 'rm-tt:close' } | { type: 'rm-tt:expired' } | { type: 'rm-tt:area'; area: string } | { type: 'rm-tt:buzz'; pattern: number[]; tick?: boolean | 'still' }
+  // The phone's voice in RetroMind's Android app (src/nowSound.ts).
+  | { type: 'rm-tt:say'; id: number; text: string; lang: string }
+  | { type: 'rm-tt:hush' }
+  | { type: 'rm-tt:get-app' };
 
 /** Tells RetroMind something (only when running inside it). */
 export function tellRetroMind(msg: ToRetroMind) {
@@ -89,7 +93,10 @@ export function tellRetroMind(msg: ToRetroMind) {
 
 // rm-tt:shown – RetroMind has just faded this app in (each time it opens);
 // the start animation and sound run then (src/BootScreen.tsx).
-export type FromRetroMind = { type: 'rm-tt:go'; area?: string } | { type: 'rm-tt:theme'; theme: string } | { type: 'rm-tt:shown' } | { type: 'rm-tt:hidden' };
+export type FromRetroMind = { type: 'rm-tt:go'; area?: string } | { type: 'rm-tt:theme'; theme: string } | { type: 'rm-tt:shown' } | { type: 'rm-tt:hidden' }
+  // Only from RetroMind's Android app: native = it can speak, update = an older APK that can't.
+  | { type: 'rm-tt:voice'; state: 'native' | 'update' }
+  | { type: 'rm-tt:said'; id: number; result: 'done' | 'missing' | 'failed' };
 
 /** Listens to RetroMind (only messages from RetroMind's own address). */
 export function onRetroMind(fn: (msg: FromRetroMind) => void): () => void {
