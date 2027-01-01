@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **2027-01-01 – Vorlesen klappt jetzt auch in der Android-App (PR #PRNUM).**
+- **2027-01-01 – Vorlesen klappt jetzt auch in der Android-App (PR #19).**
   Bisher stand dort nur „Dieser Browser hat keine Stimme“. Jetzt liest die
   Stimme deines Handys die Meldungen vor, auch bei „Erzählen lassen“. Dafür
   braucht es einmal die neue RetroMind-App; ist noch die alte installiert,
